@@ -1,22 +1,23 @@
 {
   "site": "https://doomplay.altiora-ir.workers.dev/",
-  "fetched_at": "2026-12-25T19:33:45.283439+00:00",
-  "asset_count": 23,
+  "fetched_at": "2026-12-25T19:34:41.667671+00:00",
+  "asset_count": 28,
   "page_count": 1,
-  "asset_bytes": 2102379,
+  "asset_bytes": 3613114,
   "by_extension": {
     ".css": 2,
     ".jpg": 6,
-    ".js": 11,
+    ".js": 15,
+    ".mjs": 1,
     ".txt": 1,
     ".woff2": 3
   },
   "assets": [
     {
-      "url": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
-      "path": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
-      "size": 10548,
-      "sha256": "8425ce667e256941",
+      "url": "/_next/static/chunks/2ynqdyg7bs3a1.js",
+      "path": "/_next/static/chunks/2ynqdyg7bs3a1.js",
+      "size": 417,
+      "sha256": "f4e71069479cb04c",
       "content_type": "text/javascript"
     },
     {
@@ -27,13 +28,6 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/1kh4iistgevf_.js",
-      "path": "/_next/static/chunks/1kh4iistgevf_.js",
-      "size": 229321,
-      "sha256": "5ac4b420504cce62",
-      "content_type": "text/javascript"
-    },
-    {
       "url": "/_next/static/chunks/15rrjqindc03r.js",
       "path": "/_next/static/chunks/15rrjqindc03r.js",
       "size": 22571,
@@ -41,10 +35,17 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/2ynqdyg7bs3a1.js",
-      "path": "/_next/static/chunks/2ynqdyg7bs3a1.js",
-      "size": 417,
-      "sha256": "f4e71069479cb04c",
+      "url": "/_next/static/chunks/138nu1lfkoo-5.js",
+      "path": "/_next/static/chunks/138nu1lfkoo-5.js",
+      "size": 182501,
+      "sha256": "5364debfeed691f7",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/chunks/1kh4iistgevf_.js",
+      "path": "/_next/static/chunks/1kh4iistgevf_.js",
+      "size": 229321,
+      "sha256": "5ac4b420504cce62",
       "content_type": "text/javascript"
     },
     {
@@ -62,10 +63,10 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/138nu1lfkoo-5.js",
-      "path": "/_next/static/chunks/138nu1lfkoo-5.js",
-      "size": 182501,
-      "sha256": "5364debfeed691f7",
+      "url": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "path": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "size": 10548,
+      "sha256": "8425ce667e256941",
       "content_type": "text/javascript"
     },
     {
@@ -146,11 +147,25 @@
       "content_type": "image/jpeg"
     },
     {
-      "url": "/_next/static/media/vazirmatn-latin-wght-normal.00gnhmt88g2y1.woff2",
-      "path": "/_next/static/media/vazirmatn-latin-wght-normal.00gnhmt88g2y1.woff2",
-      "size": 34524,
-      "sha256": "d29c041cd4294af8",
-      "content_type": "font/woff2"
+      "url": "/_next/static/chunks/3e_7ur3559n5d.js",
+      "path": "/_next/static/chunks/3e_7ur3559n5d.js",
+      "size": 581552,
+      "sha256": "319903e0606bf375",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/chunks/02eye7q003-le.js",
+      "path": "/_next/static/chunks/02eye7q003-le.js",
+      "size": 461025,
+      "sha256": "e6f6654ee908a827",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/chunks/24xsvo8-ddgyk.js",
+      "path": "/_next/static/chunks/24xsvo8-ddgyk.js",
+      "size": 19090,
+      "sha256": "b866c0b8c8292cde",
+      "content_type": "text/javascript"
     },
     {
       "url": "/_next/static/media/vazirmatn-arabic-wght-normal.0tzxgo2fuaf-x.woff2",
@@ -167,10 +182,31 @@
       "content_type": "font/woff2"
     },
     {
+      "url": "/_next/static/media/vazirmatn-latin-wght-normal.00gnhmt88g2y1.woff2",
+      "path": "/_next/static/media/vazirmatn-latin-wght-normal.00gnhmt88g2y1.woff2",
+      "size": 34524,
+      "sha256": "d29c041cd4294af8",
+      "content_type": "font/woff2"
+    },
+    {
       "url": "/sw.js",
       "path": "/sw.js",
       "size": 3464,
       "sha256": "dc2c6bbb7b194299",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/media/index.3xmyva_c5n6i1.js",
+      "path": "/_next/static/media/index.3xmyva_c5n6i1.js",
+      "size": 81135,
+      "sha256": "dee803a7bf6fe8dd",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/media/ort.min.1xv7ymcd1s6oe.mjs",
+      "path": "/_next/static/media/ort.min.1xv7ymcd1s6oe.mjs",
+      "size": 367933,
+      "sha256": "d0f6cf735704c25e",
       "content_type": "text/javascript"
     }
   ],
