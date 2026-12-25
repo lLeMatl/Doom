@@ -1,0 +1,221 @@
+{
+  "site": "https://doomplay.altiora-ir.workers.dev/",
+  "fetched_at": "2026-12-25T19:35:32.770527+00:00",
+  "asset_count": 28,
+  "page_count": 1,
+  "asset_bytes": 3613114,
+  "by_extension": {
+    ".css": 2,
+    ".jpg": 6,
+    ".js": 15,
+    ".mjs": 1,
+    ".txt": 1,
+    ".woff2": 3
+  },
+  "assets": [
+    {
+      "url": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "path": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "size": 10548,
+      "sha256": "8425ce667e256941",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/chunks/15rrjqindc03r.js",
+      "path": "/_next/static/chunks/15rrjqindc03r.js",
+      "size": 22571,
+      "sha256": "12a71a56b14990aa",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/chunks/138nu1lfkoo-5.js",
+      "path": "/_next/static/chunks/138nu1lfkoo-5.js",
+      "size": 182501,
+      "sha256": "5364debfeed691f7",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/chunks/2ynqdyg7bs3a1.js",
+      "path": "/_next/static/chunks/2ynqdyg7bs3a1.js",
+      "size": 417,
+      "sha256": "f4e71069479cb04c",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "path": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "size": 112594,
+      "sha256": "0973c1d64c88adc8",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/chunks/1kh4iistgevf_.js",
+      "path": "/_next/static/chunks/1kh4iistgevf_.js",
+      "size": 229321,
+      "sha256": "5ac4b420504cce62",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/chunks/3dpdgfvfmo3-1.js",
+      "path": "/_next/static/chunks/3dpdgfvfmo3-1.js",
+      "size": 126321,
+      "sha256": "94e92f9e505c0227",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/chunks/12zzghlqdi8c5.js",
+      "path": "/_next/static/chunks/12zzghlqdi8c5.js",
+      "size": 13756,
+      "sha256": "94683818262d2804",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/robots.txt",
+      "path": "/robots.txt",
+      "size": 1248,
+      "sha256": "8fa3036c68bfcbd3",
+      "content_type": "text/plain"
+    },
+    {
+      "url": "/_next/static/chunks/1gcuxgtvs5-ao.css",
+      "path": "/_next/static/chunks/1gcuxgtvs5-ao.css",
+      "size": 102033,
+      "sha256": "cfef150cf3eb04a1",
+      "content_type": "text/css"
+    },
+    {
+      "url": "/_next/static/chunks/3o1jzzk3qhk0v.css",
+      "path": "/_next/static/chunks/3o1jzzk3qhk0v.css",
+      "size": 23950,
+      "sha256": "b2f0799c5759274d",
+      "content_type": "text/css"
+    },
+    {
+      "url": "/_next/static/chunks/3jd_rdb2ry006.js",
+      "path": "/_next/static/chunks/3jd_rdb2ry006.js",
+      "size": 21183,
+      "sha256": "6aa2677912da4698",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/chunks/3-589jlx6ph24.js",
+      "path": "/_next/static/chunks/3-589jlx6ph24.js",
+      "size": 30826,
+      "sha256": "afa5a123f282ad4f",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/hero-doom.jpg",
+      "path": "/hero-doom.jpg",
+      "size": 205906,
+      "sha256": "96dbd89c007a5080",
+      "content_type": "image/jpeg"
+    },
+    {
+      "url": "/frames/quality-compare.jpg",
+      "path": "/frames/quality-compare.jpg",
+      "size": 150951,
+      "sha256": "bba2686b55bc3622",
+      "content_type": "image/jpeg"
+    },
+    {
+      "url": "/frames/frame-1.jpg",
+      "path": "/frames/frame-1.jpg",
+      "size": 199805,
+      "sha256": "5d8938feabf6f9c2",
+      "content_type": "image/jpeg"
+    },
+    {
+      "url": "/frames/frame-2.jpg",
+      "path": "/frames/frame-2.jpg",
+      "size": 201525,
+      "sha256": "28a7094819adfce3",
+      "content_type": "image/jpeg"
+    },
+    {
+      "url": "/frames/frame-3.jpg",
+      "path": "/frames/frame-3.jpg",
+      "size": 166456,
+      "sha256": "e26e92f40b6d327c",
+      "content_type": "image/jpeg"
+    },
+    {
+      "url": "/frames/frame-4.jpg",
+      "path": "/frames/frame-4.jpg",
+      "size": 194311,
+      "sha256": "aeab6725572d6787",
+      "content_type": "image/jpeg"
+    },
+    {
+      "url": "/_next/static/chunks/24xsvo8-ddgyk.js",
+      "path": "/_next/static/chunks/24xsvo8-ddgyk.js",
+      "size": 19090,
+      "sha256": "b866c0b8c8292cde",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/chunks/02eye7q003-le.js",
+      "path": "/_next/static/chunks/02eye7q003-le.js",
+      "size": 461025,
+      "sha256": "e6f6654ee908a827",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/chunks/3e_7ur3559n5d.js",
+      "path": "/_next/static/chunks/3e_7ur3559n5d.js",
+      "size": 581552,
+      "sha256": "319903e0606bf375",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/media/vazirmatn-latin-ext-wght-normal.0ohik0lv51opt.woff2",
+      "path": "/_next/static/media/vazirmatn-latin-ext-wght-normal.0ohik0lv51opt.woff2",
+      "size": 21860,
+      "sha256": "21529facfd236f6b",
+      "content_type": "font/woff2"
+    },
+    {
+      "url": "/_next/static/media/vazirmatn-arabic-wght-normal.0tzxgo2fuaf-x.woff2",
+      "path": "/_next/static/media/vazirmatn-arabic-wght-normal.0tzxgo2fuaf-x.woff2",
+      "size": 46308,
+      "sha256": "84a382e46c30fb4f",
+      "content_type": "font/woff2"
+    },
+    {
+      "url": "/_next/static/media/vazirmatn-latin-wght-normal.00gnhmt88g2y1.woff2",
+      "path": "/_next/static/media/vazirmatn-latin-wght-normal.00gnhmt88g2y1.woff2",
+      "size": 34524,
+      "sha256": "d29c041cd4294af8",
+      "content_type": "font/woff2"
+    },
+    {
+      "url": "/sw.js",
+      "path": "/sw.js",
+      "size": 3464,
+      "sha256": "dc2c6bbb7b194299",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/media/ort.min.1xv7ymcd1s6oe.mjs",
+      "path": "/_next/static/media/ort.min.1xv7ymcd1s6oe.mjs",
+      "size": 367933,
+      "sha256": "d0f6cf735704c25e",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/media/index.3xmyva_c5n6i1.js",
+      "path": "/_next/static/media/index.3xmyva_c5n6i1.js",
+      "size": 81135,
+      "sha256": "dee803a7bf6fe8dd",
+      "content_type": "text/javascript"
+    }
+  ],
+  "pages": [
+    {
+      "url": "/",
+      "path": "doomplay/site-pages/index.html",
+      "size": 37583,
+      "sha256": "a076424519d35066"
+    }
+  ]
+}
