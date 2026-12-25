@@ -144,6 +144,7 @@ def extract_text_refs(text):
         r'https?://' + re.escape(HOST) + r'(/[^ \'"<>\\]+)',
         r'[\'"](static/(?:chunks|media|css)/[^ \'"<>\\]+)[\'"]',
         r'(static/(?:chunks|media|css)/[A-Za-z0-9._\-/]+\.[A-Za-z0-9]+)',
+        r'[\'"]([A-Za-z0-9_][A-Za-z0-9._\-]*\.(?:js|mjs|wasm))[\'"]',
     ]
     for pat in pats:
         for m in re.finditer(pat, text):
