@@ -1,8 +1,6 @@
 name: Import doomplay from Cloudflare
 on:
   workflow_dispatch:
-  push:
-    branches: [arena/50718e37-doom]
 permissions:
   contents: write
   issues: write
@@ -31,7 +29,7 @@ jobs:
             exit 0
           fi
           git commit -m "Import Cloudflare Worker 'doomplay' source (via GitHub Runner)"
-          git push origin HEAD:refs/heads/arena/50718e37-doom
+          git push origin HEAD:refs/heads/${{ github.ref_name }}
           echo "PUSHED imported doomplay code" | tee -a /tmp/summary.txt
       - name: Post summary as issue (names/sizes only, no code)
         if: always()
