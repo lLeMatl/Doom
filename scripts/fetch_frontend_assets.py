@@ -20,7 +20,7 @@ Saved:
 Asset file *contents* are never printed to log/summary.
 Stdlib only. Media streams (.m3u8/.ts/.mp4/...) are skipped: they are content, not frontend code.
 """
-import os, re, sys, json, hashlib, datetime, collections
+import os, re, sys, json, hashlib, datetime, collections, pathlib
 import urllib.request, urllib.error, urllib.parse
 from html.parser import HTMLParser
 
@@ -142,12 +142,16 @@ def extract_text_refs(text):
         r'[\'"]([^ \'"<>\\]*_next/static/[^ \'"<>\\]+)[\'"]',
         r'[\'"](chunks/[A-Za-z0-9._\-/]+\.(?:js|mjs|css))[\'"]',
         r'https?://' + re.escape(HOST) + r'(/[^ \'"<>\\]+)',
+        r'[\'"](static/(?:chunks|media|css)/[^ \'"<>\\]+)[\'"]',
+        r'(static/(?:chunks|media|css)/[A-Za-z0-9._\-/]+\.[A-Za-z0-9]+)',
     ]
     for pat in pats:
         for m in re.finditer(pat, text):
             r = m.group(1).rstrip(".,;")
             if r.startswith("chunks/"):
                 r = "/_next/static/" + r
+            elif r.startswith("static/"):
+                r = "/_next/" + r
             elif "_next/static/" in r and not r.startswith("/"):
                 r = "/" + r[r.index("_next/static/"):]
             out.add(r)
