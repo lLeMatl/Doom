@@ -1,8 +1,6 @@
 name: Import doomplay frontend assets
 on:
   workflow_dispatch:
-  push:
-    branches: [arena/65aa4e16-doom]
 permissions:
   contents: write
   issues: write

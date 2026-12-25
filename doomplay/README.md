@@ -29,20 +29,42 @@ Workflow: `../.github/workflows/import-doomplay.yml` (manual `workflow_dispatch`
   and secret-text vars (names only in `settings.json`): `DRIVE_ID`,
   `GOOGLE_API_KEY`, `HF_TOKEN`, `TG_SECRET`, `TG_TOKEN`
 
+## Frontend assets (Workers Assets) — imported
+
+The browser-facing static files are served by Cloudflare from Workers Assets
+(`has_assets: true`, `ASSETS` binding) — they are **not** in the worker script,
+so they were fetched separately by crawling the public site
+(`../scripts/fetch_frontend_assets.py` via the `Import doomplay frontend assets`
+workflow; runner runs 51837117058, 51837227831, 51837333749):
+
+| Path | What |
+|---|---|
+| `assets/` | 28 files, 3,613,114 bytes, mirroring the URL tree (`_next/static/chunks/`: 15 JS + 2 CSS incl. lazy chunks `02eye…`, `24xs…`, `3e_7…`; `_next/static/media/`: 3 Vazirmatn woff2 + `index.…js` + `ort.min.…mjs`; `/frames/*.jpg`, `/hero-doom.jpg`, `/sw.js`, `/robots.txt`) |
+| `site-pages/index.html` | Snapshot of the only page route (`/`; `#home`/`#rooms` anchors) |
+| `ASSETS_MANIFEST.json` | Per-file URL, size, sha256 prefix, content-type |
+
+Verified after import: every `_next/static/…` reference inside the saved
+HTML/JS/CSS resolves to a saved file (0 missing).
+
+Runtime downloads that are **not** site assets (fetched by the browser from
+CDNs by design, hence not included): ONNX Runtime WASM from jsDelivr
+(`env.wasm.wasmPaths` in `assets/_next/static/media/index.…js`), DeepFilterNet
+WASM/model from `cdn.mezon.ai`, UVR ONNX model from Hugging Face, media streams.
+
 ## What is NOT here
 
 - **Original TypeScript source**: Cloudflare only stores the compiled bundle.
   The bundle ends with `//# sourceMappingURL=custom-worker.js.map`, but the
   sourcemap / `.ts` files are not stored on Cloudflare and cannot be fetched.
   `custom-worker.js` above is therefore the complete code Cloudflare has.
-- **Static assets** (`has_assets: true`, `ASSETS` binding): worker assets are
-  stored separately from the script and are not part of the script multipart
-  response, so they are not included here.
+- **Static assets**: now included — see “Frontend assets” above. The server
+  bundle alone does not contain them; they were crawled from the live site.
 
 ## Re-import
 
 Actions → **Import doomplay from Cloudflare** → Run workflow.
 It re-fetches and commits any changes to `doomplay/` on the selected branch.
+For the frontend, run **Import doomplay frontend assets** the same way.
 
 > ⚠️ This repository is public. `settings.json` contains plain-text config
 > values (URLs, bot username, admin IDs). Review before sharing/deploying.
