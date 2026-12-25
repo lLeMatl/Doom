@@ -1,0 +1,28 @@
+{
+  "result": [
+    {
+      "created_on": "2026-12-21T03:54:39.915408Z",
+      "modified_on": "2026-12-24T13:15:50.535256Z",
+      "id": "doomplay",
+      "tag": "54f75525f2604c66885292b33e940763",
+      "tags": [],
+      "deployment_id": "",
+      "tail_consumers": null,
+      "logpush": false,
+      "has_assets": true,
+      "has_modules": true,
+      "etag": "b9e5472a2d56d48f342eccf0e4e04896238992091a17d09b6f15b1b6a0d58706",
+      "handlers": [
+        "fetch",
+        "scheduled"
+      ],
+      "last_deployed_from": "wrangler",
+      "compatibility_date": "2025-05-05",
+      "compatibility_flags": [
+        "nodejs_compat"
+      ],
+      "usage_model": "standard",
+      "routes": null
+    }
+  ]
+}

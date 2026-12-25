@@ -1,0 +1,176 @@
+{
+  "result": {
+    "deployments": [
+      {
+        "id": "bc723c41-9d18-4a6f-af7f-7f1ae8b66c1f",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "altiora.ir@gmail.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "64067875-26d4-471f-85dd-586fe63d9f4b",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-12-24T13:15:51.160206Z"
+      },
+      {
+        "id": "df0f4d68-0f08-444a-a869-1eb966837085",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "altiora.ir@gmail.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "38d0b7ff-c4e7-44f0-968e-bbf10c842e99",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-12-24T12:09:49.812796Z"
+      },
+      {
+        "id": "41bc466e-5693-4161-afca-4d510fe6be3f",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "altiora.ir@gmail.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "42904401-ddb6-4c85-99eb-62da51beac3d",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-12-24T12:09:10.970538Z"
+      },
+      {
+        "id": "a83cb332-59db-425a-b0e1-51522f4ccece",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "altiora.ir@gmail.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "9a894c6d-9843-474b-a8be-5e9c240be8f8",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-12-23T16:19:53.679424Z"
+      },
+      {
+        "id": "d8b3d7d6-8751-434b-8b8b-bc3ccf6a1c34",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "altiora.ir@gmail.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "1825b089-d403-402e-a5ed-a96432864642",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-12-23T16:19:21.860201Z"
+      },
+      {
+        "id": "7c2bd44a-388f-474d-aa61-844c9910efa7",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "altiora.ir@gmail.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "fc8f2f64-404d-401c-9d1a-60bec85bfb60",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-12-23T11:22:59.78519Z"
+      },
+      {
+        "id": "28409cc8-a520-424f-bcad-8fb9ffc92c4a",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "altiora.ir@gmail.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "c289a446-b3a2-4ee4-bc85-5cd1fb75a841",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-12-23T11:22:36.469408Z"
+      },
+      {
+        "id": "6a94d166-20b8-4d91-9077-a88616228c10",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "altiora.ir@gmail.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "48b6edef-62e9-4d51-8b30-0fde354f5b6f",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-12-22T20:50:26.025716Z"
+      },
+      {
+        "id": "d8222ff3-b621-4c85-9ee4-7c62241b26c0",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "altiora.ir@gmail.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "9a1ff02d-adc3-4a67-9765-b90d21c42144",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-12-22T20:49:40.356515Z"
+      },
+      {
+        "id": "5765ad3b-14a0-42b6-8a3f-33bd4f386403",
+        "source": "wrangler",
+        "strategy": "percentage",
+        "author_email": "altiora.ir@gmail.com",
+        "annotations": {
+          "workers/triggered_by": "deployment"
+        },
+        "versions": [
+          {
+            "version_id": "282b0814-15c8-4aeb-9f3c-e9a13bc44b89",
+            "percentage": 100
+          }
+        ],
+        "created_on": "2026-12-22T19:22:56.90199Z"
+      }
+    ]
+  },
+  "success": true,
+  "errors": [],
+  "messages": [],
+  "result_info": {
+    "page": 1,
+    "per_page": 10,
+    "count": 10,
+    "total_count": 137,
+    "total_pages": 14
+  }
+}
