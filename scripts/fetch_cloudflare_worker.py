@@ -161,6 +161,64 @@ def main():
     if not ok or not files:
         log("FAILED: no script files extracted")
         return 1
+    # --- Extra metadata endpoints (settings / list item / deployments), redacted ---
+    def redact(obj):
+        count = [0]
+        def rec(o):
+            if isinstance(o, dict):
+                is_secret = str(o.get("type", "")).lower() in ("secret_text", "secret")
+                bname = str(o.get("name", ""))
+                sensitive = bool(re.search(r'(TOKEN|SECRET|PASSWORD|PASSWD|API_?KEY|PRIVATE|AUTH)', bname.upper()))
+                out = {}
+                for k, v in o.items():
+                    if k == "text" and (is_secret or sensitive) and isinstance(v, str) and v:
+                        out[k] = "***REDACTED***"
+                        count[0] += 1
+                    else:
+                        out[k] = rec(v)
+                return out
+            if isinstance(o, list):
+                return [rec(x) for x in o]
+            return o
+        return rec(obj), count[0]
+
+    def fetch_json_file(url, dest, label):
+        st, ct, bd = api_get(url)
+        log(f"EXTRA {label} status={st} bytes={len(bd)}")
+        if st != 200 or not bd:
+            return
+        try:
+            obj = json.loads(bd.decode("utf-8", errors="ignore"))
+        except Exception:
+            return
+        if isinstance(obj, dict) and obj.get("success") is False:
+            log(f"EXTRA {label} errors={obj.get('errors')}")
+            return
+        red, n = redact(obj)
+        if n:
+            log(f"EXTRA {label} redacted {n} sensitive text value(s)")
+        write_part(dest, (json.dumps(red, indent=2, ensure_ascii=False) + "\n").encode())
+
+    base = f"https://api.cloudflare.com/client/v4/accounts/{account}/workers/scripts"
+    fetch_json_file(f"{base}/{script_name}/settings", "settings.json", "settings")
+    fetch_json_file(f"{base}/{script_name}/deployments", "deployments.json", "deployments")
+    # list item for this script
+    st, ct, bd = api_get(base)
+    log(f"EXTRA script-list status={st} bytes={len(bd)}")
+    if st == 200 and bd:
+        try:
+            obj = json.loads(bd.decode("utf-8", errors="ignore"))
+            items = obj.get("result") or []
+            mine = [x for x in items if isinstance(x, dict) and x.get("id") == script_name]
+            if mine:
+                red, n = redact({"result": mine})
+                write_part("script-list-item.json", (json.dumps(red, indent=2, ensure_ascii=False) + "\n").encode())
+                log(f"EXTRA script-list-item fields={sorted(mine[0].keys())}")
+            else:
+                log("EXTRA script-list-item not found in list")
+        except Exception as e:
+            log(f"EXTRA script-list parse err: {e}")
+
     # IMPORT_INFO.md (not counted in files list above at generation time on purpose; appended after)
     info_lines = [
         f"# Cloudflare Worker import: {script_name}",
@@ -178,7 +236,8 @@ def main():
         "",
         "## Notes",
         "",
-        "- `metadata.json` is the worker metadata part (includes main_module / bindings names/types).",
+        "- `settings.json` / `deployments.json` / `script-list-item.json` fetched separately if the API returned them; secret/sensitive binding values are redacted to `***REDACTED***`.",
+        "- Absence of `metadata.json` means Cloudflare returned the script as a single compiled part (no multipart metadata part).",
         "- WARNING: this repo is public. Review `metadata.json` for plain-text bindings before sharing/deploying.",
         "- Re-import: run the `Import doomplay from Cloudflare` workflow manually (workflow_dispatch).",
     ]
