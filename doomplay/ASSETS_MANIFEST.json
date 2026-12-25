@@ -1,6 +1,6 @@
 {
   "site": "https://doomplay.altiora-ir.workers.dev/",
-  "fetched_at": "2026-12-25T19:34:41.667671+00:00",
+  "fetched_at": "2026-12-25T19:35:32.770527+00:00",
   "asset_count": 28,
   "page_count": 1,
   "asset_bytes": 3613114,
@@ -14,17 +14,10 @@
   },
   "assets": [
     {
-      "url": "/_next/static/chunks/2ynqdyg7bs3a1.js",
-      "path": "/_next/static/chunks/2ynqdyg7bs3a1.js",
-      "size": 417,
-      "sha256": "f4e71069479cb04c",
-      "content_type": "text/javascript"
-    },
-    {
-      "url": "/_next/static/chunks/12zzghlqdi8c5.js",
-      "path": "/_next/static/chunks/12zzghlqdi8c5.js",
-      "size": 13756,
-      "sha256": "94683818262d2804",
+      "url": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "path": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
+      "size": 10548,
+      "sha256": "8425ce667e256941",
       "content_type": "text/javascript"
     },
     {
@@ -42,10 +35,10 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/1kh4iistgevf_.js",
-      "path": "/_next/static/chunks/1kh4iistgevf_.js",
-      "size": 229321,
-      "sha256": "5ac4b420504cce62",
+      "url": "/_next/static/chunks/2ynqdyg7bs3a1.js",
+      "path": "/_next/static/chunks/2ynqdyg7bs3a1.js",
+      "size": 417,
+      "sha256": "f4e71069479cb04c",
       "content_type": "text/javascript"
     },
     {
@@ -56,6 +49,13 @@
       "content_type": "text/javascript"
     },
     {
+      "url": "/_next/static/chunks/1kh4iistgevf_.js",
+      "path": "/_next/static/chunks/1kh4iistgevf_.js",
+      "size": 229321,
+      "sha256": "5ac4b420504cce62",
+      "content_type": "text/javascript"
+    },
+    {
       "url": "/_next/static/chunks/3dpdgfvfmo3-1.js",
       "path": "/_next/static/chunks/3dpdgfvfmo3-1.js",
       "size": 126321,
@@ -63,10 +63,10 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
-      "path": "/_next/static/chunks/turbopack-2lihmh2pdnr2x.js",
-      "size": 10548,
-      "sha256": "8425ce667e256941",
+      "url": "/_next/static/chunks/12zzghlqdi8c5.js",
+      "path": "/_next/static/chunks/12zzghlqdi8c5.js",
+      "size": 13756,
+      "sha256": "94683818262d2804",
       "content_type": "text/javascript"
     },
     {
@@ -147,10 +147,10 @@
       "content_type": "image/jpeg"
     },
     {
-      "url": "/_next/static/chunks/3e_7ur3559n5d.js",
-      "path": "/_next/static/chunks/3e_7ur3559n5d.js",
-      "size": 581552,
-      "sha256": "319903e0606bf375",
+      "url": "/_next/static/chunks/24xsvo8-ddgyk.js",
+      "path": "/_next/static/chunks/24xsvo8-ddgyk.js",
+      "size": 19090,
+      "sha256": "b866c0b8c8292cde",
       "content_type": "text/javascript"
     },
     {
@@ -161,24 +161,24 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/24xsvo8-ddgyk.js",
-      "path": "/_next/static/chunks/24xsvo8-ddgyk.js",
-      "size": 19090,
-      "sha256": "b866c0b8c8292cde",
+      "url": "/_next/static/chunks/3e_7ur3559n5d.js",
+      "path": "/_next/static/chunks/3e_7ur3559n5d.js",
+      "size": 581552,
+      "sha256": "319903e0606bf375",
       "content_type": "text/javascript"
-    },
-    {
-      "url": "/_next/static/media/vazirmatn-arabic-wght-normal.0tzxgo2fuaf-x.woff2",
-      "path": "/_next/static/media/vazirmatn-arabic-wght-normal.0tzxgo2fuaf-x.woff2",
-      "size": 46308,
-      "sha256": "84a382e46c30fb4f",
-      "content_type": "font/woff2"
     },
     {
       "url": "/_next/static/media/vazirmatn-latin-ext-wght-normal.0ohik0lv51opt.woff2",
       "path": "/_next/static/media/vazirmatn-latin-ext-wght-normal.0ohik0lv51opt.woff2",
       "size": 21860,
       "sha256": "21529facfd236f6b",
+      "content_type": "font/woff2"
+    },
+    {
+      "url": "/_next/static/media/vazirmatn-arabic-wght-normal.0tzxgo2fuaf-x.woff2",
+      "path": "/_next/static/media/vazirmatn-arabic-wght-normal.0tzxgo2fuaf-x.woff2",
+      "size": 46308,
+      "sha256": "84a382e46c30fb4f",
       "content_type": "font/woff2"
     },
     {
@@ -196,17 +196,17 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/media/index.3xmyva_c5n6i1.js",
-      "path": "/_next/static/media/index.3xmyva_c5n6i1.js",
-      "size": 81135,
-      "sha256": "dee803a7bf6fe8dd",
-      "content_type": "text/javascript"
-    },
-    {
       "url": "/_next/static/media/ort.min.1xv7ymcd1s6oe.mjs",
       "path": "/_next/static/media/ort.min.1xv7ymcd1s6oe.mjs",
       "size": 367933,
       "sha256": "d0f6cf735704c25e",
+      "content_type": "text/javascript"
+    },
+    {
+      "url": "/_next/static/media/index.3xmyva_c5n6i1.js",
+      "path": "/_next/static/media/index.3xmyva_c5n6i1.js",
+      "size": 81135,
+      "sha256": "dee803a7bf6fe8dd",
       "content_type": "text/javascript"
     }
   ],
