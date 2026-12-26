@@ -47,11 +47,10 @@ Verified after import: every `_next/static/…` reference inside the saved
 HTML/JS/CSS resolves to a saved file (0 missing).
 
 **Update modal — removed in v6:** the entry modal (and its playback blocker)
-was deleted on purpose: the player now streams the user-provided MKV directly
-(AV1/AAC from uupload; Chrome-class browsers decode MKV natively, Safari/Firefox
-do not) with the MKV's embedded subtitle extracted to
-`/subtitles/Avengers.Doomsday.2026.fa.vtt` (1625 cues, exact sync) as the
-auto-showing track. No modal script, loader, or SW injection remains;
+was deleted on purpose: the player streams two HEVC MP4 parts hosted on the GitHub Release
+`movie-hevc-v1` (x265 fast CRF19 from the user MKV, AAC copied; parts
+1,142,237,955 + 1,104,780,763 bytes) sequentially — part1 ends, part2
+starts automatically with the shifted subtitle (994+631 cues). No modal script, loader, or SW injection remains;
 entry chunk renamed `-u5` -> `-u6.js` (v6) -> `-u7.js` and SW bumped
 to v7 to bust returning-visitor caches.
 **Deployed live:** merged to `main` (PR #12) and deployed to the Cloudflare
@@ -60,7 +59,7 @@ Worker `doomplay` on 2026-12-26 via `../scripts/deploy_doomplay.py`
 v4 minimal modal `24c46be6…`, v5 MKV player `0fffd6e4…`, v6 modal-removed
 `74003b82…`, then ticket fix `17fe6e60…`, then HEVC two-part player `72e3b167…` current).
 Live verification passed: `/doomplay-update-modal.js` returns 404, entry chunk
-contains no loader, `sw.js` is v6 with no modal injection, homepage 200,
+contains no loader, `sw.js` is v7 with no modal injection, homepage 200,
 player chunk contains the HEVC part1 (movie-hevc-v1) source + part1 VTT track,
 live part1 VTT 200, HEVC part1 Range 206 + ffprobe codec=hevc 1920x1080;
 post-deploy settings still show 17 bindings incl. all 5 `secret_text` names.
