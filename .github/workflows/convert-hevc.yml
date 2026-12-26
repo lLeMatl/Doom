@@ -1,8 +1,6 @@
 name: Convert MKV to HEVC two parts on GitHub Release
 on:
   workflow_dispatch:
-  push:
-    branches: [arena/c413cff2-doom]
 permissions:
   contents: write
   issues: write

@@ -1,9 +1,9 @@
 {
   "site": "https://doomplay.altiora-ir.workers.dev/",
   "fetched_at": "2026-12-25T19:35:32.770527+00:00",
-  "asset_count": 30,
+  "asset_count": 32,
   "page_count": 1,
-  "asset_bytes": 3916333,
+  "asset_bytes": 4066119,
   "by_extension": {
     ".css": 2,
     ".jpg": 6,
@@ -11,7 +11,7 @@
     ".mjs": 1,
     ".srt": 1,
     ".txt": 1,
-    ".vtt": 1,
+    ".vtt": 3,
     ".woff2": 3
   },
   "assets": [
@@ -224,6 +224,20 @@
       "size": 229322,
       "sha256": "4327db96f2fbb407",
       "content_type": "application/javascript"
+    },
+    {
+      "url": "/subtitles/Avengers.Doomsday.2026.fa.hevc-part1.vtt",
+      "path": "/subtitles/Avengers.Doomsday.2026.fa.hevc-part1.vtt",
+      "size": 92431,
+      "sha256": "97dccaeb28d2f514",
+      "content_type": "text/vtt"
+    },
+    {
+      "url": "/subtitles/Avengers.Doomsday.2026.fa.hevc-part2.vtt",
+      "path": "/subtitles/Avengers.Doomsday.2026.fa.hevc-part2.vtt",
+      "size": 57355,
+      "sha256": "5f41d52f7a177b51",
+      "content_type": "text/vtt"
     }
   ],
   "pages": [
