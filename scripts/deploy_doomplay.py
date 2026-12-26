@@ -260,25 +260,24 @@ def main():
           b"/subtitles/Avengers.Doomsday.2026.fa.hevc-part1.vtt")
     check("hevc part1 subtitle vtt", urllib.parse.urljoin(base, "subtitles/Avengers.Doomsday.2026.fa.hevc-part1.vtt"),
           b"WEBVTT")
-    # HEVC part1 probe: range-download the head (faststart moov at front) and ffprobe it.
-    # (Headless Chrome on Linux cannot decode HEVC, so codec probing replaces the old MKV playback test.)
+    # HEVC part1 probe: Range support (206) + ffprobe the release URL directly
+    # (faststart moov at front; ffmpeg range-seeks the moov). Headless Chrome on
+    # Linux cannot decode HEVC, so codec probing replaces the old MKV playback test.
     try:
         part1_url = ("https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/"
                      "Avengers.Doomsday.2026.HEVC.part1.mp4")
-        req = urllib.request.Request(part1_url, headers={"Range": "bytes=0-6291455", "User-Agent": "Mozilla/5.0"})
+        req = urllib.request.Request(part1_url, headers={"Range": "bytes=0-1023", "User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=120) as r:
-            head = r.read()
+            r.read()
             hstatus = r.status
-        hfile = pathlib.Path(tempfile.mkdtemp(prefix="hevcprobe-")) / "part1_head.mp4"
-        hfile.write_bytes(head)
         if not shutil.which("ffprobe"):
             subprocess.run("sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg", shell=True, capture_output=True, text=True, timeout=900)
         pp = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,width,height",
-                             "-of", "json", str(hfile)], capture_output=True, text=True, timeout=120)
+                             "-of", "json", part1_url], capture_output=True, text=True, timeout=300)
         pj = json.loads(pp.stdout or "{}")
         vstream = next((s for s in (pj.get("streams") or []) if s.get("codec_name")), {})
         hevc_ok = (hstatus == 206 and vstream.get("codec_name") == "hevc" and vstream.get("width") == 1920)
-        log(f"verify hevc part1 range+ffprobe: {'PASS' if hevc_ok else 'FAIL'} status={hstatus} bytes={len(head)} codec={vstream.get('codec_name')} {vstream.get('width')}x{vstream.get('height')}")
+        log(f"verify hevc part1 range+ffprobe: {'PASS' if hevc_ok else 'FAIL'} status={hstatus} codec={vstream.get('codec_name')} {vstream.get('width')}x{vstream.get('height')}")
         checks.append(hevc_ok)
     except Exception as e:
         log(f"verify hevc part1 range+ffprobe: FAIL exception {type(e).__name__}")
