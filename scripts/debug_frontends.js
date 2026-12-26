@@ -96,6 +96,8 @@ async function main() {
         checkingBanners: document.querySelectorAll('.runtime-banner.checking').length,
         startupVpnText: (document.body.innerText || '').includes('برای اتصال به سرویس، فیلترشکن را روشن کنید.'),
         overflow: document.documentElement.scrollWidth - window.innerWidth,
+        posterBg: (() => { const p = document.querySelector('.poster'); return p ? String(getComputedStyle(p).backgroundImage || '') : ''; })(),
+        posterPos: (() => { const p = document.querySelector('.poster'); return p ? String(getComputedStyle(p).backgroundPosition || '') : ''; })(),
       };
     }).catch(e => ({ err: String(e).slice(0, 160) }));
     log(`[CF] header/banner: ${JSON.stringify(headerInfo).slice(0, 400)}`);
@@ -110,6 +112,20 @@ async function main() {
     check('CF', 'Chromium header mobile menu toggles with aria-expanded', headerMenuOpened, String(headerMenuOpened));
     await page.evaluate(() => { const b = document.querySelector('header .mobile'); const n = document.querySelector('header nav'); if (b && n && n.classList.contains('shown')) b.click(); }).catch(() => {});
     await sleep(350);
+
+    // Hero image (v16): new warm crop served at native 736x460, centered poster, optimized size
+    const heroInfo = await page.evaluate(async () => {
+      try {
+        const r = await fetch('/hero-doom-v16.jpg');
+        const buf = await r.arrayBuffer();
+        const img = new Image();
+        img.src = '/hero-doom-v16.jpg';
+        await img.decode();
+        return { status: r.status, bytes: buf.byteLength, w: img.naturalWidth, h: img.naturalHeight };
+      } catch (e) { return { err: String(e).slice(0, 120) }; }
+    }).catch(e => ({ err: String(e).slice(0, 120) }));
+    log(`[CF] hero v16: ${JSON.stringify(heroInfo)} posterBg=${(headerInfo && headerInfo.posterBg || '').slice(0, 120)} posterPos=${headerInfo && headerInfo.posterPos}`);
+    check('CF', 'Chromium hero uses new v16 crop 736x460 centered, optimized size', !!(heroInfo && heroInfo.status === 200 && heroInfo.w === 736 && heroInfo.h === 460 && heroInfo.bytes > 100000 && heroInfo.bytes < 190000 && headerInfo && (headerInfo.posterBg || '').includes('hero-doom-v16.jpg') && (headerInfo.posterPos || '').includes('50%')), JSON.stringify(heroInfo).slice(0, 200));
 
     // CTA placement (placement-only fix): preview link below primary+buy, centered, NOT inside primary button
     await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => (b.innerText || '').includes('پیش‌نمایش ۱۵ دقیقه‌ای')), { timeout: 10000 }).catch(() => {});
@@ -174,7 +190,7 @@ async function main() {
     check('CF', 'live player chunk has preview cap/sound guard/audio reset', !!(chunkHit && chunkHit.cap && chunkHit.end && chunkHit.guard && chunkHit.reset && chunkHit.single), JSON.stringify(chunkHit).slice(0, 200));
     const landHit = await page.evaluate(async () => {
       try {
-        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u15.js')).text();
+        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u16.js')).text();
         return { polaris: tx.includes('تیم پولاریس با همکاری'), noVpn: tx.includes('بدون فیلترشکن'), withVpn: tx.includes('با فیلترشکن'), single: tx.includes('szr?.size'), bannerGone: !tx.includes('برای اتصال به سرویس، فیلترشکن را روشن کنید.'), headerA11y: tx.includes('aria-controls') && tx.includes('primary-nav') && tx.includes('brand-link') };
       } catch (e) { return { err: String(e).slice(0, 120) }; }
     }).catch(e => ({ err: String(e).slice(0, 120) }));

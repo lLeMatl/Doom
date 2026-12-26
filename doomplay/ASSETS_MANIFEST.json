@@ -1,13 +1,13 @@
 {
   "site": "https://doomplay.altiora-ir.workers.dev/",
-  "fetched_at": "2026-12-26T18:10:25.176219+00:00",
-  "asset_count": 32,
+  "fetched_at": "2026-12-26T18:21:17.811808+00:00",
+  "asset_count": 33,
   "page_count": 1,
-  "asset_bytes": 5294569,
+  "asset_bytes": 5464132,
   "by_extension": {
     ".css": 2,
     ".ico": 1,
-    ".jpg": 5,
+    ".jpg": 6,
     ".js": 15,
     ".mjs": 1,
     ".srt": 1,
@@ -52,11 +52,11 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/1gcuxgtvs5-ao-v15.css",
-      "path": "/_next/static/chunks/1gcuxgtvs5-ao-v15.css",
-      "size": 103935,
-      "sha256": "2af7bb8c5ea29782",
-      "content_type": "text/css"
+      "url": "/_next/static/chunks/1gcuxgtvs5-ao-v16.css",
+      "path": "/_next/static/chunks/1gcuxgtvs5-ao-v16.css",
+      "size": 105757,
+      "sha256": "7ae58ee1e0a126b6",
+      "content_type": "application/octet-stream"
     },
     {
       "url": "/_next/static/chunks/1kh4iistgevf_-u14.js",
@@ -80,17 +80,17 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/3-589jlx6ph24-u15.js",
-      "path": "/_next/static/chunks/3-589jlx6ph24-u15.js",
-      "size": 33834,
-      "sha256": "0a88a2f64d9f4dd0",
-      "content_type": "text/javascript"
+      "url": "/_next/static/chunks/3-589jlx6ph24-u16.js",
+      "path": "/_next/static/chunks/3-589jlx6ph24-u16.js",
+      "size": 33831,
+      "sha256": "dd2d0c6b643877f7",
+      "content_type": "application/octet-stream"
     },
     {
       "url": "/_next/static/chunks/3dpdgfvfmo3-1-u14.js",
       "path": "/_next/static/chunks/3dpdgfvfmo3-1-u14.js",
       "size": 128329,
-      "sha256": "fa659b05cc7880d6",
+      "sha256": "db44e258bc7da15e",
       "content_type": "text/javascript"
     },
     {
@@ -192,6 +192,13 @@
       "content_type": "image/jpeg"
     },
     {
+      "url": "/hero-doom-v16.jpg",
+      "path": "/hero-doom-v16.jpg",
+      "size": 167720,
+      "sha256": "6e5b73d00d53d690",
+      "content_type": "image/jpeg"
+    },
+    {
       "url": "/hero-doom.jpg",
       "path": "/hero-doom.jpg",
       "size": 205906,
@@ -236,8 +243,8 @@
     {
       "url": "/sw.js",
       "path": "/sw.js",
-      "size": 3432,
-      "sha256": "f2a28c048b03b125",
+      "size": 3456,
+      "sha256": "b8e209022f101153",
       "content_type": "text/javascript"
     }
   ],
@@ -245,12 +252,12 @@
     {
       "url": "/",
       "path": "doomplay/site-pages/index.html",
-      "size": 39668,
-      "sha256": "ac6250e58c9cfda9"
+      "size": 39683,
+      "sha256": "fbf780c2efef3a29"
     }
   ],
-  "update_modal": "removed in v6; v7 is SW/entry-chunk cache-bust for the HEVC two-part player (no modal code); v8 is favicon/CORS-probe fix (Chromium debug #43). v9 is CTA placement only: preview link moved out of the primary button to its own centered row below the CTA row (flexBasis 100%), SW v9, entry/landing chunks renamed -u9. v10: CF preview capped at 900s (duration display/seek/±10/end overlay), cross-origin WebAudio guard so GitHub-release audio is not silenced, HEAD probe removed; SW v10, player/entry chunks renamed -u10. v11: Audio Lab reset truly restores defaults incl. volume=100 (CF) and Pages lab gains reset button + EQ persistence + aligned presets; SW v11, player/entry chunks renamed -u11. v12: 15-min preview CTA on CF now redirects to GitHub Pages player (?preview=1, resume capped 899) — both preview and full film play in the Pages player; CF player remains for paid rooms. SW v12, landing/entry chunks renamed -u12. v13: sample-frame gallery replaced with the 4 MarvelVerse sample photos (frame-1..4.jpg, 4096x1552), comparison image removed so exactly 4 frames are shown; SW v13, landing/entry chunks renamed -u13. v14: sample card rewritten (Polaris/MarvelVerse text, gradient CSS), ticket cards show VPN badges (single without VPN, 2/4-person with VPN), affiliate card restyled, single-person ticket room redirects to the GitHub Pages player (landing join + player poll redirect), ticket auto-approval delay set to 2 minutes with admin Telegram notification (manual approve/reject unchanged), deploy preserves cron triggers; SW v14, landing/entry/player chunks renamed -u14. v15: startup VPN banner text removed (banner only on unknown status), header polished for Chromium (sticky glass header, brand link, focus states, accessible mobile nav toggle, scroll padding), Telegram bot requires @lPolarisHQl channel membership before /start and buy actions (inline URL + continue buttons, deep-link/promo/referral payload preserved, admins unaffected); SW v15, landing chunk renamed -u15, CSS renamed -v15.",
-  "modal_version": 15,
+  "update_modal": "removed in v6; v7 is SW/entry-chunk cache-bust for the HEVC two-part player (no modal code); v8 is favicon/CORS-probe fix (Chromium debug #43). v9 is CTA placement only: preview link moved out of the primary button to its own centered row below the CTA row (flexBasis 100%), SW v9, entry/landing chunks renamed -u9. v10: CF preview capped at 900s (duration display/seek/±10/end overlay), cross-origin WebAudio guard so GitHub-release audio is not silenced, HEAD probe removed; SW v10, player/entry chunks renamed -u10. v11: Audio Lab reset truly restores defaults incl. volume=100 (CF) and Pages lab gains reset button + EQ persistence + aligned presets; SW v11, player/entry chunks renamed -u11. v12: 15-min preview CTA on CF now redirects to GitHub Pages player (?preview=1, resume capped 899) — both preview and full film play in the Pages player; CF player remains for paid rooms. SW v12, landing/entry chunks renamed -u12. v13: sample-frame gallery replaced with the 4 MarvelVerse sample photos (frame-1..4.jpg, 4096x1552), comparison image removed so exactly 4 frames are shown; SW v13, landing/entry chunks renamed -u13. v14: sample card rewritten (Polaris/MarvelVerse text, gradient CSS), ticket cards show VPN badges (single without VPN, 2/4-person with VPN), affiliate card restyled, single-person ticket room redirects to the GitHub Pages player (landing join + player poll redirect), ticket auto-approval delay set to 2 minutes with admin Telegram notification (manual approve/reject unchanged), deploy preserves cron triggers; SW v14, landing/entry/player chunks renamed -u14. v15: startup VPN banner text removed (banner only on unknown status), header polished for Chromium (sticky glass header, brand link, focus states, accessible mobile nav toggle, scroll padding), Telegram bot requires @lPolarisHQl channel membership before /start and buy actions (inline URL + continue buttons, deep-link/promo/referral payload preserved, admins unaffected); SW v15, landing chunk renamed -u15, CSS renamed -v15. v16: top hero image replaced with the warm tapestry crop (736x460, native crop resolution, metadata stripped, optimized JPEG ~168KB), poster centered at 50%/50%; site palette warmed to gold/deep-green (CSS vars, primary/outline buttons, header, payment dialogs, plan accents, sample/affiliate gradients, ticket art tones); SW v16, landing chunk renamed -u16, CSS renamed -v16, old hero kept for the player poster.",
+  "modal_version": 16,
   "movie_source": {
     "part1": "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part1.mp4",
     "part2": "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part2.mp4",
