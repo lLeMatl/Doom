@@ -366,6 +366,14 @@ async function main() {
     check('Pages', 'bottom controls fit viewport (no clipped buttons)', !!fit && Array.isArray(fit.bad) && fit.bad.length === 0, JSON.stringify(fit).slice(0, 220));
     check('Pages', 'seek bar LTR (thumb starts at 0)', !!fit && fit.seekDir === 'ltr', String(fit && fit.seekDir));
     check('Pages', 'audio unmuted (direct media element)', !!fit && fit.muted === false && fit.volume > 0, `muted=${fit && fit.muted} vol=${fit && fit.volume}`);
+    const bottomPolish = await page.evaluate(() => {
+      const seekEl = document.getElementById('seek'), pp = document.getElementById('pp'), tm = document.getElementById('time'), row = document.querySelector('.bottom .row');
+      if (!seekEl || !pp || !tm || !row) return null;
+      const sb = seekEl.getBoundingClientRect(), tb = tm.getBoundingClientRect(), rb = row.getBoundingClientRect();
+      return { seekH: Math.round(sb.height), ppBg: getComputedStyle(pp).backgroundColor, timeAboveRow: tb.bottom <= rb.top + 1, timeInRow: tm.parentElement === row };
+    }).catch(e => ({ err: String(e).slice(0, 120) }));
+    log(`[Pages] bottom polish: ${JSON.stringify(bottomPolish)}`);
+    check('Pages', 'bottom menu polished (22px seek hit area, accent play button, time row above buttons)', !!(bottomPolish && bottomPolish.seekH >= 20 && bottomPolish.ppBg === 'rgb(60, 177, 121)' && bottomPolish.timeAboveRow && !bottomPolish.timeInRow), JSON.stringify(bottomPolish).slice(0, 200));
 
     // Audio Lab interactions    // Audio Lab interactions
     const labOpened = await page.evaluate(() => { const b = document.getElementById('eqBtn'); if (b) { b.click(); return true; } return false; }).catch(() => false);
