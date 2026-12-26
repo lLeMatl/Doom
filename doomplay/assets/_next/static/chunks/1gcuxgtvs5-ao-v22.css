@@ -155,3 +155,20 @@ header .actions .outline{flex:none;white-space:nowrap}
   header .actions .outline{font-size:12px;padding:0 8px}
 }
 
+/* v22: <=730px brand centers in the free space between burger and ورود button (equal 1fr tracks overlapped at 320-480px); tighter 380/340px compact steps */
+@media (max-width:730px){
+  header .bar{grid-template-columns:auto minmax(0,1fr) auto}
+}
+@media (max-width:380px){
+  header .brand{font-size:13.5px}
+  header .brand svg{width:17px;height:20px}
+  header .actions .outline{font-size:11.5px;padding:0 8px;gap:4px}
+  header .actions .outline svg{width:14px;height:14px}
+}
+@media (max-width:340px){
+  header .brand{font-size:13px}
+  header .brand svg{width:16px;height:19px}
+  header .actions .outline{font-size:11px;padding:0 7px}
+  header .actions .outline svg{width:13px;height:13px}
+}
+

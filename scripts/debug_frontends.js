@@ -190,10 +190,11 @@ async function main() {
         const q = (s) => document.querySelector(s);
         const burger = q('header .mobile'), brand = q('header .brand-link'), actions = q('header .actions');
         const br = burger.getBoundingClientRect(), bd = brand.getBoundingClientRect(), ac = actions.getBoundingClientRect();
-        return { vw: window.innerWidth, burgerGap: Math.round(window.innerWidth - br.right), actionsGap: Math.round(ac.left), centerErr: Math.round(Math.abs((bd.left + bd.right) / 2 - window.innerWidth / 2)) };
+        return { vw: window.innerWidth, burgerGap: Math.round(window.innerWidth - br.right), actionsGap: Math.round(ac.left), brandC: Math.round((bd.left + bd.right) / 2), gapMid: Math.round((br.left + ac.right) / 2) };
       }).catch(e => ({ err: String(e).slice(0, 100) }));
-      if (!cm || cm.err || cm.burgerGap > 0.05 * w + 20 || cm.actionsGap > 0.05 * w + 20 || cm.centerErr > 4) cornerFails.push(w + ':' + JSON.stringify(cm).slice(0, 140));
-      else log(`[CF] corners w=${w} burgerGap=${cm.burgerGap} actionsGap=${cm.actionsGap} centerErr=${cm.centerErr}`);
+      const expC = w >= 731 ? cm.vw / 2 : cm.gapMid; const cErr = cm.err ? 99 : Math.abs(cm.brandC - expC);
+      if (!cm || cm.err || cm.burgerGap > 0.05 * w + 20 || cm.actionsGap > 0.05 * w + 20 || cErr > 4) cornerFails.push(w + ':' + JSON.stringify(cm).slice(0, 140));
+      else log(`[CF] corners w=${w} burgerGap=${cm.burgerGap} actionsGap=${cm.actionsGap} centerErr=${cErr}`);
     }
     await page.setViewport({ width: 412, height: 915, isMobile: true, hasTouch: true });
     await sleep(200);
