@@ -1,0 +1,38 @@
+name: Extract MKV embedded subtitle
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/f5ff7ed7-doom]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download MKV and extract subtitle (runner only, movie not committed)
+        run: python3 scripts/convert_mkv_subtitles.py
+      - name: Commit subtitle files
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add doomplay/assets/subtitles
+          git status --short
+          if git diff --cached --quiet; then
+            echo "No subtitle changes" | tee -a /tmp/summary.txt
+            exit 0
+          fi
+          git commit -m "Import embedded Persian subtitle from MKV (SRT+VTT)"
+          git push origin HEAD:refs/heads/${{ github.ref_name }}
+          echo "PUSHED subtitle files" | tee -a /tmp/summary.txt
+      - name: Post summary as issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          touch /tmp/summary.txt
+          gh issue create --title "🎬 MKV subtitle extraction - run ${{ github.run_id }}" --body "$(cat /tmp/summary.txt)" || echo "issue create failed"
