@@ -250,18 +250,24 @@ def main():
         checks.append(ok)
         return ok
     check_absent("modal file removed (404)", urllib.parse.urljoin(base, "doomplay-update-modal.js"))
-    check("sw cache v9", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v9")
+    check("sw cache v10", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v10")
     check_absent("sw has no modal injection", urllib.parse.urljoin(base, "sw.js"), b"doomplay-update-modal", want_status=200)
-    check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u9.js"), b"doomplay-update-modal", want_status=200)
+    check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u10.js"), b"doomplay-update-modal", want_status=200)
     check("homepage", base, b"1kh4iistgevf_")
     check("pages redirect in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u9.js"),
           b"llematl.github.io/Doom/")
     check("cta preview placement in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u9.js"),
           b'flexBasis:"100%"')
-    check("player chunk hevc part1 source", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1.js"),
+    check("player chunk hevc part1 source", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u10.js"),
           b"movie-hevc-v1")
-    check("player chunk subtitle track", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1.js"),
+    check("player chunk subtitle track", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u10.js"),
           b"/subtitles/Avengers.Doomsday.2026.fa.hevc-part1.vtt")
+    check("preview 15min duration cap in player chunk", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u10.js"),
+          b"Z(!i?900:")
+    check("preview end at 900 in player chunk", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u10.js"),
+          b"!i&&b>=900")
+    check("cross-origin audio guard in player chunk", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u10.js"),
+          b"new URL(cs).origin")
     check("hevc part1 subtitle vtt", urllib.parse.urljoin(base, "subtitles/Avengers.Doomsday.2026.fa.hevc-part1.vtt"),
           b"WEBVTT")
     # HEVC part1 probe: Range support (206) + ffprobe the release URL directly

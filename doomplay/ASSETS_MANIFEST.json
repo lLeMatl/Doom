@@ -1,9 +1,9 @@
 {
   "site": "https://doomplay.altiora-ir.workers.dev/",
-  "fetched_at": "2026-12-26T16:51:40.463409+00:00",
+  "fetched_at": "2026-12-26T16:57:28.924349+00:00",
   "asset_count": 33,
   "page_count": 1,
-  "asset_bytes": 4066803,
+  "asset_bytes": 4067147,
   "by_extension": {
     ".css": 2,
     ".ico": 1,
@@ -59,8 +59,8 @@
       "content_type": "text/css"
     },
     {
-      "url": "/_next/static/chunks/1kh4iistgevf_-u9.js",
-      "path": "/_next/static/chunks/1kh4iistgevf_-u9.js",
+      "url": "/_next/static/chunks/1kh4iistgevf_-u10.js",
+      "path": "/_next/static/chunks/1kh4iistgevf_-u10.js",
       "size": 229322,
       "sha256": "4327db96f2fbb407",
       "content_type": "text/javascript"
@@ -87,10 +87,10 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/3dpdgfvfmo3-1.js",
-      "path": "/_next/static/chunks/3dpdgfvfmo3-1.js",
-      "size": 127860,
-      "sha256": "2145e5e01b38b93c",
+      "url": "/_next/static/chunks/3dpdgfvfmo3-1-u10.js",
+      "path": "/_next/static/chunks/3dpdgfvfmo3-1-u10.js",
+      "size": 128199,
+      "sha256": "ecfe1e8dc9033912",
       "content_type": "text/javascript"
     },
     {
@@ -103,8 +103,8 @@
     {
       "url": "/_next/static/chunks/3jd_rdb2ry006.js",
       "path": "/_next/static/chunks/3jd_rdb2ry006.js",
-      "size": 21183,
-      "sha256": "6aa2677912da4698",
+      "size": 21187,
+      "sha256": "e2039273faaa3665",
       "content_type": "text/javascript"
     },
     {
@@ -243,8 +243,8 @@
     {
       "url": "/sw.js",
       "path": "/sw.js",
-      "size": 3464,
-      "sha256": "b0ec9664486fcd9c",
+      "size": 3465,
+      "sha256": "dc5a21d90a03f6d6",
       "content_type": "text/javascript"
     }
   ],
@@ -252,12 +252,12 @@
     {
       "url": "/",
       "path": "doomplay/site-pages/index.html",
-      "size": 37598,
-      "sha256": "053a3edabb124022"
+      "size": 37600,
+      "sha256": "3c7b3ce3725ed7ee"
     }
   ],
-  "update_modal": "removed in v6; v7 is SW/entry-chunk cache-bust for the HEVC two-part player (no modal code); v8 is favicon/CORS-probe fix (Chromium debug #43). v9 is CTA placement only: preview link moved out of the primary button to its own centered row below the CTA row (flexBasis 100%), SW v9, entry/landing chunks renamed -u9.",
-  "modal_version": 9,
+  "update_modal": "removed in v6; v7 is SW/entry-chunk cache-bust for the HEVC two-part player (no modal code); v8 is favicon/CORS-probe fix (Chromium debug #43). v9 is CTA placement only: preview link moved out of the primary button to its own centered row below the CTA row (flexBasis 100%), SW v9, entry/landing chunks renamed -u9. v10: CF preview capped at 900s (duration display/seek/±10/end overlay), cross-origin WebAudio guard so GitHub-release audio is not silenced, HEAD probe removed; SW v10, player/entry chunks renamed -u10.",
+  "modal_version": 10,
   "movie_source": {
     "part1": "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part1.mp4",
     "part2": "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part2.mp4",
