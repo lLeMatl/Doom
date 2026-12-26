@@ -250,10 +250,12 @@ def main():
         checks.append(ok)
         return ok
     check_absent("modal file removed (404)", urllib.parse.urljoin(base, "doomplay-update-modal.js"))
-    check("sw cache v7", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v7")
+    check("sw cache v8", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v8")
     check_absent("sw has no modal injection", urllib.parse.urljoin(base, "sw.js"), b"doomplay-update-modal", want_status=200)
-    check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u7.js"), b"doomplay-update-modal", want_status=200)
+    check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u8.js"), b"doomplay-update-modal", want_status=200)
     check("homepage", base, b"1kh4iistgevf_")
+    check("pages redirect in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24.js"),
+          b"llematl.github.io/Doom/")
     check("player chunk hevc part1 source", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1.js"),
           b"movie-hevc-v1")
     check("player chunk subtitle track", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1.js"),
