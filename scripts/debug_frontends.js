@@ -227,6 +227,7 @@ async function main() {
         const rowsOf = (els) => { const tops = {}; els.forEach(e => { const tp = Math.round(e.getBoundingClientRect().top); tops[tp] = (tops[tp] || 0) + 1; }); return Object.values(tops).sort((a, b) => b - a); };
         const sampleEls = [...document.querySelectorAll('.samples > a')];
         const hero = R(document.querySelector('section.hero')), rooms = R(document.getElementById('rooms'));
+        const roomsTitle = R(document.querySelector('#rooms .title'));
         const secs = [...document.querySelectorAll('section.sec')].map(R).filter(b => b && b.height > 0);
         const footer = R(document.querySelector('footer.wrap'));
         const polaris = secs[0] || null, affiliate = secs[1] || null;
@@ -240,7 +241,7 @@ async function main() {
         }
         return {
           vw: window.innerWidth, sampleRows: rowsOf(sampleEls), sampleN: sampleEls.length, secs: secs.length, pv,
-          heroRooms: hero && rooms ? Math.round(rooms.top - hero.bottom) : null,
+          heroRooms: hero && roomsTitle ? Math.round(roomsTitle.top - hero.bottom) : null,
           gap1: rooms && polaris ? Math.round(polaris.top - rooms.bottom) : null,
           gap2: polaris ? Math.round((affiliate || footer).top - polaris.bottom) : null,
           gap3: footer ? Math.round(footer.top - (affiliate || polaris).bottom) : null,
