@@ -95,40 +95,32 @@ def main():
     except Exception as e:
         log(f"aggregates failed: {str(e)[:200]}")
 
-    # --- latest orders, in-memory code analysis + replicate server lookup (never print code)
-    now_ms = int(time.time() * 1000)
+    # --- latest approved tickets with real timestamps + member state (never print code)
+    def iso(ms):
+        try: return datetime.fromtimestamp(ms/1000, timezone.utc).strftime("%Y-%m-%d %H:%M")
+        except Exception: return "?"
     try:
-        latest = d1("SELECT id, status, size, code, expires, changed FROM orders ORDER BY id DESC LIMIT 10")
-        log("latest orders (code NEVER shown):")
+        rows = d1("""SELECT status,
+          SUM(CASE WHEN expires IS NULL THEN 1 ELSE 0 END) AS never_used,
+          SUM(CASE WHEN expires IS NOT NULL AND expires > ? THEN 1 ELSE 0 END) AS active_window,
+          SUM(CASE WHEN expires IS NOT NULL AND expires <= ? THEN 1 ELSE 0 END) AS expired
+          FROM orders WHERE status IN ('approved','test')""", [now_ms, now_ms])
+        if rows:
+            r = rows[0]
+            log(f"approved/test expiry buckets: never_used(expires null)={r.get('never_used')} active_window={r.get('active_window')} expired={r.get('expired')}")
+        latest = d1("""SELECT o.id, o.status, o.size,
+             CASE WHEN o.code LIKE 'MV%' THEN 'MV' WHEN o.code IS NULL OR o.code='' THEN 'NONE' ELSE 'HEX' END AS cclass,
+             length(o.code) AS clen, o.expires, o.changed,
+             (SELECT COUNT(*) FROM members m WHERE m.room = o.id) AS nmem,
+             (SELECT COUNT(*) FROM members m WHERE m.room = o.id AND m.host = 1) AS nhost
+             FROM orders o WHERE o.status IN ('approved','test') ORDER BY o.id DESC LIMIT 15""")
+        log("latest approved/test (no codes):")
         for r in latest:
-            code = r.get("code") or ""
-            cls = "MV" if code.startswith("MV") else ("HEXlike" if re.fullmatch(r"[0-9A-Fa-f]+", code or "x") else "OTHER")
-            upper_ok = (code == code.upper())
-            has_ws = any(ch.isspace() for ch in code)
-            # replicate server: WHERE code = upper(input); here input == stored code
-            found = None; exp_state = "?"
-            try:
-                hit = d1("SELECT id FROM orders WHERE code = ? LIMIT 1", [code.upper()])
-                found = len(hit) > 0
-            except Exception as e:
-                found = f"err:{str(e)[:80]}"
             ex = r.get("expires")
-            if ex is None: exp_state = "null"
-            elif isinstance(ex, (int, float)): exp_state = f"numeric_expired={ex <= now_ms} (unit={'ms' if ex > 1e11 else 'sec?'})"
-            elif isinstance(ex, str):
-                try:
-                    v = int(ex); exp_state = f"text_numeric_expired={v <= now_ms}"
-                except Exception:
-                    try:
-                        dtv = datetime.fromisoformat(ex.replace("Z", "+00:00"))
-                        exp_state = f"text_iso_expired={dtv.timestamp()*1000 <= now_ms}"
-                    except Exception:
-                        exp_state = f"text_other_len={len(ex)}"
-            else: exp_state = type(ex).__name__
-            st_ok = r.get("status") in ("approved", "test")
-            log(f" id={r.get('id')} status={r.get('status')} size={r.get('size')} code_class={cls} len={len(code)} upper={upper_ok} ws={has_ws} lookup_upper_found={found} status_ok={st_ok} expires={exp_state} typeof_expires={type(ex).__name__} changed_type={type(r.get('changed')).__name__} changed_len={len(str(r.get('changed') or ''))}")
+            log(f" id={r.get('id')} st={r.get('status')} size={r.get('size')} class={r.get('cclass')} len={r.get('clen')} members={r.get('nmem')} hosts={r.get('nhost')} changed={iso(r.get('changed') or 0)} expires={iso(ex) if ex else 'NULL'}")
+        # host takeover / second-device behaviour needs a live join (synthetic below)
     except Exception as e:
-        log(f"latest analysis failed: {str(e)[:250]}")
+        log(f"latest approved analysis failed: {str(e)[:250]}")
 
     # --- synthetic join tests (codes in memory only, cleaned up after)
     def synth_join(label, status, make_code, send_code=None):
@@ -139,7 +131,9 @@ def main():
             oid = ins[0]["id"] if ins else None
             payload = json.dumps({"action": "join", "name": "diag", "code": send_code(code) if send_code else code}).encode()
             req = urllib.request.Request(SITE + "/api/room", data=payload, method="POST",
-                headers={"Content-Type": "application/json"})
+                headers={"Content-Type": "application/json", "Accept": "application/json",
+                         "Origin": SITE, "Referer": SITE + "/",
+                         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"})
             try:
                 with urllib.request.urlopen(req, timeout=30) as r:
                     body = r.read().decode("utf-8", "replace")[:300]
@@ -161,6 +155,7 @@ def main():
     synth_join("test-hex20", "test", lambda: secrets.token_hex(10).upper())
     synth_join("approved-MV-lower-input", "approved", lambda: "MV" + secrets.token_hex(9).upper(), send_code=lambda c: c.lower())
     synth_join("approved-hex20", "approved", lambda: secrets.token_hex(10).upper())
+    synth_join("badcode", "approved", lambda: secrets.token_hex(10).upper(), send_code=lambda c: "DEADBEEFDEADBEEFDEAD")
 
     log("=== done ===")
     return 0
