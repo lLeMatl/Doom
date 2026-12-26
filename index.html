@@ -20,7 +20,7 @@
   .bigplay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.32);border:none;cursor:pointer;z-index:4;width:100%;height:100%}
   .bigplay span{width:88px;height:88px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid #e9b44c;color:#fff;display:flex;align-items:center;justify-content:center}
   .bigplay svg{width:40px;height:40px;fill:#fff;margin-right:-4px}
-  .bottom{padding:8px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,#000 55%,rgba(0,0,0,.82));border-top:1px solid rgba(255,255,255,.07);z-index:5}
+  .bottom{position:relative;padding:8px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,#000 55%,rgba(0,0,0,.82));border-top:1px solid rgba(255,255,255,.07);z-index:5}
   #seek{width:100%;direction:ltr;appearance:none;-webkit-appearance:none;height:6px;border-radius:99px;background:#3a3a3a;outline:none;margin:4px 0 10px;cursor:pointer}
   #seek::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#e9b44c;border:2px solid #a87b24;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.6)}
   #seek::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#e9b44c;border:2px solid #a87b24;cursor:pointer}
@@ -33,16 +33,26 @@
   #time{color:#d4d4d4;font-size:13px;direction:ltr;margin:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
   .spacer{flex:1;min-width:0}
   #vol{width:64px;direction:ltr;accent-color:#e9b44c}
-  .settings{position:relative}
-  .menu{position:absolute;bottom:56px;right:0;max-width:calc(100vw - 24px);background:#141414;border:1px solid #2c2c2c;border-radius:14px;padding:12px;min-width:230px;display:none;z-index:30;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+  /* ---- Settings menu ---- */
+  .menu{position:absolute;bottom:calc(100% + 10px);right:12px;width:min(320px,calc(100vw - 24px));max-height:min(68vh,520px);overflow-y:auto;overscroll-behavior:contain;background:#141414;border:1px solid #2c2c2c;border-radius:16px;padding:14px 16px;display:none;z-index:30;direction:rtl;text-align:right;box-shadow:0 16px 48px rgba(0,0,0,.85);scrollbar-width:thin;scrollbar-color:#3d3d3d transparent}
   .menu.open{display:block}
-  .menu h4{margin:2px 0 8px;font-size:13px;color:#9ca3af;font-weight:600}
-  .menu .opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
-  .menu .opts button{background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:999px;padding:6px 14px;cursor:pointer;font-family:inherit;font-size:13px}
+  .menu::-webkit-scrollbar{width:6px}
+  .menu::-webkit-scrollbar-thumb{background:#3d3d3d;border-radius:99px}
+  .menu-sec + .menu-sec{margin-top:14px;padding-top:13px;border-top:1px solid rgba(255,255,255,.08)}
+  .menu h4{margin:0 0 9px;font-size:12px;color:#9ca3af;font-weight:700}
+  .menu .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .menu .opts button{background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:10px;padding:8px 0;cursor:pointer;font-family:inherit;font-size:13px;text-align:center;font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s,color .15s}
+  .menu .opts button:hover{background:#333}
   .menu .opts button.on{background:#e9b44c;color:#241503;border-color:#e9b44c;font-weight:700}
-  .menu .rowline{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px}
-  .menu .rowline button{background:#e9b44c;color:#241503;border:none;border-radius:999px;padding:6px 16px;font-weight:700;cursor:pointer;font-family:inherit}
-  .menu .hint{font-size:12px;color:#9ca3af}
+  .menu .opts button[data-speed]{direction:ltr;unicode-bidi:isolate}
+  .menu .opts.modes{grid-template-columns:1fr;gap:7px}
+  .menu .opts.modes button{border-radius:999px;padding:9px 12px}
+  .menu .rowline{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#e5e5e5}
+  .menu .toggle{background:#262626;color:#9ca3af;border:1px solid #3a3a3a;border-radius:999px;padding:6px 18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;min-width:78px;transition:.15s}
+  .menu .toggle:hover{border-color:#4b4b4b;color:#e5e5e5}
+  .menu .toggle.on{background:#e9b44c;color:#241503;border-color:#e9b44c}
+  .menu .quality{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:#9ca3af;line-height:1.9}
+  .menu .chip{direction:ltr;unicode-bidi:isolate;background:rgba(233,180,76,.12);border:1px solid #6b5320;color:#f3cd85;border-radius:8px;padding:1px 8px;font-size:11px;font-weight:700;letter-spacing:.4px;white-space:nowrap}
   .notice{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);z-index:20;padding:16px}
   .notice .card{background:#171009;border:1px solid #3a2a12;border-radius:20px;max-width:480px;width:100%;padding:26px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.8)}
   .notice h1{font-size:20px;margin:0 0 10px;color:#fff}
@@ -263,30 +273,38 @@
       <button class="cbtn" id="eqBtn" type="button" aria-label="استودیوی صدا">
         <svg viewBox="0 0 24 24"><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 8H3v2h10v-2zM15 5v2h6V5h-6zm4 8v-2h-6v2h6zM7 13v-2H3v2h4zm2 8h6v-2H9v2zm2-18v-2H9v2h2zm8 0v-2h-2v2h2zm-2 14v2h2v-2h-2z" opacity=".9"/><path d="M7 11h2v2H7zM17 13h2v2h-2zM11 3h2v2h-2zM13 15h2v2h-2zM19 19h2v2h-2zM5 19h2v2H5z" opacity=".9"/></svg>
       </button>
-      <div class="settings">
-        <button class="cbtn" id="gearBtn" type="button" aria-label="تنظیمات">
-          <svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41H10.07a.48.48 0 0 0-.48.41l-.36 2.54a7.03 7.03 0 0 0-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22L2.71 9.87a.49.49 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.14.24.42.34.59.22l2.39-.96c.49.4 1.04.72 1.62.94l.36 2.54c.05.24.24.41.48.41h3.86c.24 0 .43-.17.48-.41l.36-2.54a7.03 7.03 0 0 0 1.62-.94l2.39.96c.22.08.45-.02.59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
-        </button>
-        <div class="menu" id="menu">
-          <h4>سرعت پخش</h4>
-          <div class="opts" id="speedOpts">
-            <button type="button" data-speed="0.5">0.5×</button><button type="button" data-speed="0.75">0.75×</button>
-            <button type="button" data-speed="1" class="on">1×</button><button type="button" data-speed="1.25">1.25×</button>
-            <button type="button" data-speed="1.5">1.5×</button><button type="button" data-speed="2">2×</button>
-          </div>
-          <h4>زیرنویس فارسی</h4>
-          <div class="rowline"><span id="subState">روشن</span><button type="button" id="subToggle">تغییر</button></div>
-          <h4>حالت تماشا</h4>
-          <div class="opts" id="modeOpts">
-            <button type="button" data-mode="full" class="on">تماشای کامل فیلم</button><button type="button" data-mode="preview">پیش‌نمایش ۱۵ دقیقه‌ای</button>
-          </div>
-          <h4>کیفیت</h4>
-          <div class="hint">HEVC ‏1080p — بهینه برای گوشی‌های ضعیف، بدون افت کیفیت محسوس</div>
-        </div>
-      </div>
+      <button class="cbtn" id="gearBtn" type="button" aria-label="تنظیمات" aria-haspopup="true" aria-expanded="false" aria-controls="menu">
+        <svg viewBox="0 0 24 24"><path d="M19.14 12.94a7.07 7.07 0 0 0 0-1.88l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96a7.03 7.03 0 0 0-1.62-.94l-.36-2.54a.48.48 0 0 0-.48-.41H10.07a.48.48 0 0 0-.48.41l-.36 2.54a7.03 7.03 0 0 0-1.62.94l-2.39-.96a.488.488 0 0 0-.59.22L2.71 9.87a.49.49 0 0 0 .12.61l2.03 1.58a7.07 7.07 0 0 0 0 1.88l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.14.24.42.34.59.22l2.39-.96c.49.4 1.04.72 1.62.94l.36 2.54c.05.24.24.41.48.41h3.86c.24 0 .43-.17.48-.41l.36-2.54a7.03 7.03 0 0 0 1.62-.94l2.39.96c.22.08.45-.02.59-.22l1.92-3.32a.49.49 0 0 0-.12-.61l-2.03-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg>
+      </button>
       <button class="cbtn" id="fsBtn" type="button" aria-label="تمام‌صفحه">
         <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
       </button>
+    </div>
+    <div class="menu" id="menu" role="dialog" aria-label="تنظیمات پخش">
+      <div class="menu-sec">
+        <h4>سرعت پخش</h4>
+        <div class="opts" id="speedOpts">
+          <button type="button" data-speed="0.5">0.5×</button><button type="button" data-speed="0.75">0.75×</button><button type="button" data-speed="1" class="on">1×</button>
+          <button type="button" data-speed="1.25">1.25×</button><button type="button" data-speed="1.5">1.5×</button><button type="button" data-speed="2">2×</button>
+        </div>
+      </div>
+      <div class="menu-sec">
+        <div class="rowline">
+          <span class="lbl">زیرنویس فارسی</span>
+          <button type="button" id="subToggle" class="toggle on" aria-pressed="true"><span id="subState">روشن</span></button>
+        </div>
+      </div>
+      <div class="menu-sec">
+        <h4>حالت تماشا</h4>
+        <div class="opts modes" id="modeOpts">
+          <button type="button" data-mode="full" class="on">تماشای کامل فیلم</button>
+          <button type="button" data-mode="preview">پیش‌نمایش ۱۵ دقیقه‌ای</button>
+        </div>
+      </div>
+      <div class="menu-sec">
+        <h4>کیفیت</h4>
+        <div class="quality"><span class="chip">HEVC 1080p</span><span>بهینه برای گوشی‌های ضعیف، بدون افت کیفیت محسوس</span></div>
+      </div>
     </div>
   </div>
 </div>
@@ -424,9 +442,14 @@
   });
   document.getElementById('closeBtn').addEventListener('click', function () { savePos(); location.href = 'https://doomplay.altiora-ir.workers.dev/'; });
 
-  var menu = document.getElementById('menu');
-  document.getElementById('gearBtn').addEventListener('click', function (e) { e.stopPropagation(); menu.classList.toggle('open'); });
-  document.addEventListener('click', function (e) { if (!menu.contains(e.target)) menu.classList.remove('open'); });
+  var menu = document.getElementById('menu'), gearBtn = document.getElementById('gearBtn');
+  function setMenu(open) {
+    menu.classList.toggle('open', open);
+    gearBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  gearBtn.addEventListener('click', function (e) { e.stopPropagation(); setMenu(!menu.classList.contains('open')); });
+  document.addEventListener('click', function (e) { if (!menu.contains(e.target)) setMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
   document.getElementById('speedOpts').addEventListener('click', function (e) {
     var b = e.target.closest('[data-speed]'); if (!b) return;
     v.playbackRate = parseFloat(b.getAttribute('data-speed')) || 1;
@@ -434,9 +457,12 @@
     for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
   });
   var subState = document.getElementById('subState');
-  document.getElementById('subToggle').addEventListener('click', function () {
+  var subToggle = document.getElementById('subToggle');
+  subToggle.addEventListener('click', function () {
     subsOn = !subsOn;
     subState.textContent = subsOn ? 'روشن' : 'خاموش';
+    subToggle.classList.toggle('on', subsOn);
+    subToggle.setAttribute('aria-pressed', subsOn ? 'true' : 'false');
     applySubMode();
   });
 
