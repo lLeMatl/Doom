@@ -1,0 +1,24 @@
+name: Probe movie file and player formats
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/f5ff7ed7-doom]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Probe MKV URL, existing HLS playlist and subtitle endpoint
+        run: python3 scripts/probe_movie.py
+      - name: Post probe summary as issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          touch /tmp/summary.txt
+          gh issue create --title "🎬 movie probe - run ${{ github.run_id }}" --body "$(cat /tmp/summary.txt)" || echo "issue create failed"
