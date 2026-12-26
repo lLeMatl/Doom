@@ -77,6 +77,21 @@ async function main() {
     log(`[CF] canPlayType (Linux chrome): ${info.hevcCanPlay || ''}`);
     check('CF', 'homepage loads + renders', !!resp && resp.status() === 200 && ((info.bodyTextHead || '').length > 150) && (info.buttons || []).length >= 3, `status=${resp ? resp.status() : '?'} textLen=${(info.bodyTextHead || '').length} buttons=${(info.buttons || []).length}`);
 
+    // CTA placement (placement-only fix): preview link below primary+buy, centered, NOT inside primary button
+    await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => (b.innerText || '').includes('پیش‌نمایش ۱۵ دقیقه‌ای')), { timeout: 10000 }).catch(() => {});
+    const cta = await page.evaluate(() => {
+      const all = [...document.querySelectorAll('button, a')];
+      const primary = all.find(e => (e.innerText || '').includes('تماشای رایگان') && e.classList && e.classList.contains('primary')) || all.find(e => (e.innerText || '').includes('تماشای رایگان'));
+      const preview = all.find(e => (e.innerText || '').includes('پیش‌نمایش ۱۵ دقیقه‌ای'));
+      const buy = all.find(e => e.tagName === 'A' && (e.innerText || '').includes('خرید بلیت'));
+      const box = document.querySelector('.cta');
+      const r = el => { if (!el) return null; const b = el.getBoundingClientRect(); return { x: Math.round(b.x), y: Math.round(b.y), w: Math.round(b.width), h: Math.round(b.height), cx: Math.round(b.x + b.width / 2), bottom: Math.round(b.bottom), text: (el.innerText || '').replace(/\s+/g, ' ').slice(0, 70) }; };
+      return { primary: r(primary), preview: r(preview), buy: r(buy), cta: r(box), previewInsidePrimary: !!(primary && preview && primary.contains(preview)) };
+    }).catch(e => ({ err: String(e).slice(0, 160) }));
+    log(`[CF] CTA placement: ${JSON.stringify(cta).slice(0, 600)}`);
+    const ctaOk = !!(cta && cta.primary && cta.preview && cta.buy && !cta.previewInsidePrimary && !(cta.primary.text || '').includes('پیش‌نمایش') && cta.preview.y >= Math.max(cta.primary.bottom, cta.buy.bottom) - 2 && cta.cta && Math.abs(cta.preview.cx - cta.cta.cx) <= 60);
+    check('CF', 'CTA placement: preview below buttons, centered, outside primary', ctaOk, JSON.stringify(cta).slice(0, 260));
+
     // Interaction 1: free-watch CTA -> redirect to GitHub Pages
     const clickedFree = await clickByText(page, 'تماشای رایگان').catch(() => false);
     log(`[CF] click «تماشای رایگان»: ${clickedFree}`);
