@@ -70454,8 +70454,8 @@ ${p(a4)}`, [$])) : await x(K, "\u0645\u062B\u0627\u0644: /payment 6037-xxxx-xxxx
 \u23F1 \u0627\u0639\u062A\u0628\u0627\u0631 \u0647\u0631 \u0627\u062A\u0627\u0642 <b>\u06F2\u06F4 \u0633\u0627\u0639\u062A</b> \u0627\u0632 \u0627\u0648\u0644\u06CC\u0646 \u0648\u0631\u0648\u062F \u0627\u0633\u062A.`, [Y]);
                 else if (O === "history") {
                   let a4 = await P.select().from(c.orders).where((0, d.b)((0, d.u)(c.orders.buyer, K), (0, d.u)(c.orders.status, "approved"))).orderBy((0, e.A)(c.orders.id)).limit(10);
-                  for (let b2 of a4) await _(b2);
-                  a4.length || await x(K, "\u{1F3AB} \u0647\u0646\u0648\u0632 \u0628\u0644\u06CC\u062A \u062A\u0623\u06CC\u06CC\u062F\u0634\u062F\u0647\u200C\u0627\u06CC \u0646\u062F\u0627\u0631\u06CC\u062F.", [Y]);
+                  for (let b2 of a4) if (!b2.expires || (b2.expires instanceof Date ? b2.expires.getTime() : Number(b2.expires)) > Date.now()) await _(b2);
+                  a4.some((b2) => (!b2.expires || (b2.expires instanceof Date ? b2.expires.getTime() : Number(b2.expires)) > Date.now())) || await x(K, "\u{1F3AB} \u0647\u0646\u0648\u0632 \u0628\u0644\u06CC\u062A \u062A\u0623\u06CC\u06CC\u062F\u0634\u062F\u0647\u200C\u0627\u06CC \u0646\u062F\u0627\u0631\u06CC\u062F.", [Y]);
                 } else if (ab) {
                   let { size: a4, promo: b2 } = ab, f3 = ab.ref;
                   if (X && f3 && await z(P, K, f3), b2 && !await (0, o.f)(P, f3)) await x(K, `\u26A0\uFE0F \u0627\u06CC\u0646 \u0637\u0631\u062D \u0648\u06CC\u0698\u0647 \u0641\u0642\u0637 \u0628\u0627 \u0644\u06CC\u0646\u06A9 \u0627\u062E\u062A\u0635\u0627\u0635\u06CC \u0633\u0627\u0632\u0646\u062F\u0647 \u0641\u0639\u0627\u0644 \u0627\u0633\u062A.
@@ -70463,7 +70463,7 @@ ${p(a4)}`, [$])) : await x(K, "\u0645\u062B\u0627\u0644: /payment 6037-xxxx-xxxx
                   else if (b2 === "free") if (Q.pause === "1") await x(K, "\u23F8 \u0641\u0631\u0648\u0634 \u0641\u0639\u0644\u0627\u064B \u0645\u062A\u0648\u0642\u0641 \u0627\u0633\u062A. \u0644\u0637\u0641\u0627\u064B \u0628\u0639\u062F\u0627\u064B \u062F\u0648\u0628\u0627\u0631\u0647 \u0633\u0631 \u0628\u0632\u0646\u06CC\u062F.", [Y]);
                   else if (await s()) {
                     let [b3] = await P.select().from(c.orders).where((0, d.b)((0, d.u)(c.orders.buyer, K), (0, d.D)(c.orders.code, "MV%"), (0, d.y)(c.orders.status, ["waiting", "pending", "approved", "test"]))).orderBy((0, e.A)(c.orders.id)).limit(1);
-                    if (b3) await _(b3, "promo");
+                    if (b3 && (!b3.expires || (b3.expires instanceof Date ? b3.expires.getTime() : Number(b3.expires)) > Date.now())) await _(b3, "promo");
                     else {
                       let b4 = "MV" + (0, m.randomBytes)(9).toString("hex").toUpperCase(), [d2] = await P.insert(c.orders).values({ buyer: K, size: a4, amount: 0, status: "approved", code: b4 }).returning();
                       await _(d2, "promo");

@@ -1,0 +1,25 @@
+name: Diagnose ticket validity (live D1, sanitized)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Diagnose live tickets (no codes printed)
+        env:
+          CLOUDFLARE_ID: ${{ secrets.CLOUDFLARE_ID }}
+          CLOUDFLARE_API_TOKENS: ${{ secrets.CLOUDFLARE_API_TOKENS }}
+        run: python3 scripts/diagnose_tickets.py
+      - name: Post summary as issue (sanitized - classes/counts only)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          touch /tmp/summary.txt
+          gh issue create --title "🎫 ticket diagnose - run ${{ github.run_id }}" --body "$(cat /tmp/summary.txt)" || echo "issue create failed"
