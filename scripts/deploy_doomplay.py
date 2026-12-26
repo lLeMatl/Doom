@@ -1,0 +1,258 @@
+#!/usr/bin/env python3
+"""Deploy doomplay (Worker script + Workers Assets from this repo) to Cloudflare.
+
+Safety design:
+- Fetches the *live* worker settings at deploy time and builds wrangler.toml
+  from them (plain_text vars, D1 binding, compat date/flags), so existing
+  bindings are preserved. secret_text bindings are NOT declared in config
+  (wrangler does not delete existing secrets on deploy) and their values
+  are never available here anyway.
+- Runs `wrangler deploy --dry-run` first; only deploys if dry-run passes.
+- Wrangler output is sanitized (every plain-text var value + the API token
+  replaced with ***) and only whitelisted lines reach log/summary, because
+  wrangler prints binding values in its output.
+- After deploy, verifies the live site actually serves the update modal.
+Env: CLOUDFLARE_ID (account id), CLOUDFLARE_API_TOKENS (API token, plural
+secret name in this repo), SUMMARY_FILE.
+"""
+import os, re, sys, json, shutil, hashlib, datetime, subprocess, tempfile, pathlib
+import urllib.request, urllib.error, urllib.parse
+
+ACCOUNT = (os.environ.get("CLOUDFLARE_ID") or "").strip()
+TOKEN = (os.environ.get("CLOUDFLARE_API_TOKENS") or os.environ.get("CLOUDFLARE_API_TOKEN") or "").strip()
+WORKER = os.environ.get("CF_WORKER_NAME", "doomplay")
+REPO = pathlib.Path.cwd()
+SUMMARY_PATH = pathlib.Path(os.environ.get("SUMMARY_FILE", "/tmp/summary.txt"))
+UA = ("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36")
+lines = []
+sensitive = []
+
+def log(s=""):
+    s = str(s); print(s, flush=True); lines.append(s)
+
+def api_get(path):
+    url = "https://api.cloudflare.com/client/v4" + path
+    req = urllib.request.Request(url, headers={"Authorization": f"Bearer {TOKEN}"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.status, json.loads(r.read().decode("utf-8", errors="ignore"))
+    except urllib.error.HTTPError as e:
+        try: body = e.read().decode("utf-8", errors="ignore")
+        except Exception: body = ""
+        try: return e.code, json.loads(body)
+        except Exception: return e.code, {"raw": body[:300]}
+    except Exception as e:
+        log(f"api error: {type(e).__name__}: {e}")
+        return 0, {}
+
+def sanitize(text):
+    text = re.sub(r"\x1b\[[0-9;]*m", "", text or "")
+    vals = sorted(set(sensitive + [TOKEN, ACCOUNT]), key=len, reverse=True)
+    for v in vals:
+        if v and len(v) >= 3:
+            text = text.replace(v, "***")
+    return text
+
+def safe_lines(text):
+    out = []
+    for line in sanitize(text).splitlines():
+        s = line.strip()
+        if not s:
+            continue
+        if s.startswith("Total Upload") or s.startswith("Your worker has access") or s.startswith("Current Version ID"):
+            out.append(s[:250])
+        elif s.startswith("env."):
+            out.append("binding " + s.split()[0])
+        elif "workers.dev" in s and "https://" in s:
+            m = re.search(r"https://[^\s\"']*workers\.dev[^\s\"']*", sanitize(line))
+            if m: out.append("URL " + m.group(0))
+        elif s.startswith(("Deployed ", "Uploaded ")):
+            out.append(s[:250])
+        elif re.search(r"\b(error|Error|ERROR|failed|Failed)\b", s):
+            out.append("ERR: " + s[:300])
+    return out
+
+def run_wrangler(args, cwd):
+    if shutil.which("wrangler"):
+        cmd = ["wrangler"] + args
+    else:
+        cmd = ["npx", "--yes", "wrangler@4"] + args
+    env = dict(os.environ)
+    env["CLOUDFLARE_API_TOKEN"] = TOKEN
+    env["CLOUDFLARE_ACCOUNT_ID"] = ACCOUNT
+    env["CI"] = "true"
+    try:
+        p = subprocess.run(cmd, cwd=str(cwd), env=env, capture_output=True, text=True, timeout=900)
+        return p.returncode, (p.stdout or "") + (p.stderr or "")
+    except Exception as e:
+        return 1, f"wrangler run exception: {type(e).__name__}: {e}"
+
+def fetch_live(url):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*", "Accept-Encoding": "identity"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            return r.status, r.read()
+    except urllib.error.HTTPError as e:
+        try: body = e.read()
+        except Exception: body = b""
+        return e.code, body
+    except Exception as e:
+        return 0, str(e).encode()
+
+def main():
+    if not ACCOUNT or not TOKEN:
+        log("ERROR missing CLOUDFLARE_ID or CLOUDFLARE_API_TOKENS")
+        return 1
+    sensitive.extend([TOKEN, ACCOUNT])
+    log(f"Deploying worker '{WORKER}' at {datetime.datetime.now(datetime.timezone.utc).isoformat()}")
+
+    # ---- live settings (bindings preserved) ----
+    st, settings = api_get(f"/accounts/{ACCOUNT}/workers/scripts/{WORKER}/settings")
+    result = settings.get("result") or {}
+    bindings = result.get("bindings") or []
+    log(f"live settings status={st} bindings={len(bindings)} compat={result.get('compatibility_date')} flags={result.get('compatibility_flags')}")
+    if st != 200 or not bindings:
+        log(f"ERROR cannot read live settings: {sanitize(json.dumps(settings.get('errors')))}")
+        return 1
+
+    st2, deps = api_get(f"/accounts/{ACCOUNT}/workers/scripts/{WORKER}/deployments")
+    try:
+        d0 = ((deps.get("result") or {}).get("deployments") or [{}])[0]
+        log(f"previous deployment id={d0.get('id')} versions={[v.get('version_id') for v in (d0.get('versions') or [])]}")
+    except Exception:
+        log("previous deployment: unknown")
+
+    vars_ = {}
+    d1s, kvs, r2s = [], [], []
+    assets_binding = "ASSETS"
+    skipped_secrets = []
+    for b in bindings:
+        if not isinstance(b, dict):
+            continue
+        name, typ = b.get("name"), b.get("type")
+        if typ == "plain_text" and name:
+            vars_[name] = b.get("text", "")
+            sensitive.append(str(b.get("text", "")))
+        elif typ == "secret_text":
+            skipped_secrets.append(name)  # not declared in wrangler config; deploy must preserve
+        elif typ == "d1":
+            dbid = b.get("database_id") or b.get("id")
+            dbname = b.get("database_name") or "doomplay"
+            st3, dbobj = api_get(f"/accounts/{ACCOUNT}/d1/database/{dbid}") if dbid else (0, {})
+            fetched_name = ((dbobj.get("result") or {}).get("name") if isinstance(dbobj, dict) else None)
+            if fetched_name:
+                dbname = fetched_name
+            log(f"d1 binding {name} id={dbid} name={dbname} (name lookup status={st3})")
+            d1s.append((name, dbname, dbid))
+        elif typ == "kv_namespace":
+            kvs.append((name, b.get("id") or b.get("namespace_id")))
+        elif typ == "r2_bucket":
+            r2s.append((name, b.get("bucket_name") or name))
+        elif typ == "assets":
+            assets_binding = name or "ASSETS"
+        else:
+            log(f"skipped binding {name} type={typ} (not in generated config)")
+    log(f"vars preserved (names only): {sorted(vars_.keys())}")
+    log(f"secret_text bindings not declared (preserved by Cloudflare): {skipped_secrets}")
+
+    # ---- build deploy dir in /tmp (generated toml with var values never enters repo) ----
+    deploy = pathlib.Path(tempfile.mkdtemp(prefix="doomplay-deploy-"))
+    log(f"deploy dir: {deploy}")
+    src = (REPO / "doomplay" / "custom-worker.js").read_text(errors="ignore")
+    src = src.replace("//# sourceMappingURL=custom-worker.js.map", "// (sourcemap comment removed for redeploy)")
+    (deploy / "custom-worker.js").write_text(src, encoding="utf-8")
+    shutil.copytree(REPO / "doomplay" / "assets", deploy / "assets")
+    n_assets = sum(1 for f in (deploy / "assets").rglob("*") if f.is_file())
+    log(f"assets files copied: {n_assets}")
+
+    compat_date = result.get("compatibility_date") or "2025-05-05"
+    compat_flags = result.get("compatibility_flags") or []
+    toml = []
+    toml.append(f'name = {json.dumps(WORKER)}')
+    toml.append('main = "custom-worker.js"')
+    toml.append(f'compatibility_date = {json.dumps(compat_date)}')
+    if compat_flags:
+        toml.append(f'compatibility_flags = {json.dumps(compat_flags)}')
+    toml.append("workers_dev = true")
+    toml.append("")
+    toml.append("[vars]")
+    for k in sorted(vars_):
+        toml.append(f"{k} = {json.dumps(str(vars_[k]), ensure_ascii=False)}")
+    toml.append("")
+    toml.append("[assets]")
+    toml.append('directory = "assets"')
+    toml.append(f"binding = {json.dumps(assets_binding)}")
+    for bname, dbname, dbid in d1s:
+        toml += ["", "[[d1_databases]]", f"binding = {json.dumps(bname)}",
+                 f"database_name = {json.dumps(str(dbname))}", f"database_id = {json.dumps(str(dbid))}"]
+    for bname, kid in kvs:
+        toml += ["", "[[kv_namespaces]]", f"binding = {json.dumps(bname)}", f"id = {json.dumps(str(kid))}"]
+    for bname, bucket in r2s:
+        toml += ["", "[[r2_buckets]]", f"binding = {json.dumps(bname)}", f"bucket_name = {json.dumps(str(bucket))}"]
+    (deploy / "wrangler.toml").write_text("\n".join(toml) + "\n", encoding="utf-8")
+    log("wrangler.toml generated (values not printed)")
+
+    # ---- dry run ----
+    rc, out = run_wrangler(["deploy", "--dry-run", "--outdir", "dryrun-out"], deploy)
+    log(f"dry-run rc={rc}")
+    for l in safe_lines(out)[:40]:
+        log("dry: " + l)
+    if rc != 0:
+        log("FAILED: dry-run failed, NOT deploying")
+        return 1
+
+    # ---- real deploy ----
+    rc, out = run_wrangler(["deploy"], deploy)
+    log(f"deploy rc={rc}")
+    for l in safe_lines(out)[:60]:
+        log("deploy: " + l)
+    clean = sanitize(out)
+    mver = re.search(r"Current Version ID:\s*([0-9a-f\-]{36})", clean)
+    murl = re.search(r"https://[^\s\"']*workers\.dev[^\s\"']*", clean)
+    if mver: log(f"new version id={mver.group(1)}")
+    if murl: log(f"deployed url={murl.group(0)}")
+    if rc != 0:
+        log("FAILED: wrangler deploy failed")
+        return 1
+
+    # ---- verify live site ----
+    base = str(vars_.get("SITE_URL") or "https://doomplay.altiora-ir.workers.dev/")
+    if not base.endswith("/"):
+        base += "/"
+    checks = []
+    def check(label, url, needle):
+        stx, body = fetch_live(url)
+        ok = (stx == 200 and needle in body)
+        checks.append(ok)
+        log(f"verify {label}: status={stx} bytes={len(body)} contains={needle[:40]!r} -> {'PASS' if ok else 'FAIL'}")
+        return ok
+    check("modal file", urllib.parse.urljoin(base, "doomplay-update-modal.js"),
+          b"llematl.github.io/1080p-Telesync-LMHD-SoftSub")
+    check("modal file title", urllib.parse.urljoin(base, "doomplay-update-modal.js"),
+          "دووم پلی آپدیت شد".encode("utf-8"))
+    check("sw cache v2", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v2")
+    check("chunk loader", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_.js"),
+          b"doomplay-update-modal")
+    check("homepage", base, b"1kh4iistgevf_")
+    if all(checks):
+        log("RESULT: deploy OK and live verification PASS")
+        return 0
+    log("RESULT: deploy done but live verification FAILED (see above)")
+    return 1
+
+if __name__ == "__main__":
+    code = 1
+    try:
+        code = main()
+    except Exception as e:
+        try: log(f"FATAL {type(e).__name__}: {sanitize(str(e))[:300]}")
+        except Exception: print(f"FATAL {type(e).__name__}")
+        code = 1
+    finally:
+        try:
+            SUMMARY_PATH.parent.mkdir(parents=True, exist_ok=True)
+            SUMMARY_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        except Exception:
+            pass
+    sys.exit(code)

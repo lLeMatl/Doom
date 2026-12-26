@@ -1,0 +1,27 @@
+name: Deploy doomplay to Cloudflare
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/a4de6531-doom]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Deploy worker + assets to Cloudflare (dry-run first, then live verify)
+        env:
+          CLOUDFLARE_ID: ${{ secrets.CLOUDFLARE_ID }}
+          CLOUDFLARE_API_TOKENS: ${{ secrets.CLOUDFLARE_API_TOKENS }}
+        run: python3 scripts/deploy_doomplay.py
+      - name: Post summary as issue (sanitized: binding names only, no values)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          touch /tmp/summary.txt
+          gh issue create --title "🚀 doomplay Cloudflare deploy - run ${{ github.run_id }}" --body "$(cat /tmp/summary.txt)" || echo "issue create failed"
