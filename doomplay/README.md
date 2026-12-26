@@ -46,6 +46,16 @@ workflow; runner runs 51837117058, 51837227831, 51837333749):
 Verified after import: every `_next/static/…` reference inside the saved
 HTML/JS/CSS resolves to a saved file (0 missing).
 
+**Update modal (added manually):** `assets/doomplay-update-modal.js` opens on
+every visit — «دووم پلی آپدیت شد … برای دیدن بهترین کیفیت، حال حاضر دووم پلی رو
+آپدیت کنید» — links to <https://llematl.github.io/1080p-Telesync-LMHD-SoftSub/>,
+and stops online playback (pauses/blocks every `<video>`/`<audio>` and `play()`).
+Loaded by a `<script defer>` in `site-pages/index.html` and by a tiny loader
+appended to the always-loaded entry chunk `_next/static/chunks/1kh4iistgevf_.js`
+(SW cache bumped to v2). ⚠️ Re-running the frontend crawler against the live
+site before this modal is deployed there will overwrite that loader chunk —
+re-apply it after any re-import.
+
 Runtime downloads that are **not** site assets (fetched by the browser from
 CDNs by design, hence not included): ONNX Runtime WASM from jsDelivr
 (`env.wasm.wasmPaths` in `assets/_next/static/media/index.…js`), DeepFilterNet
