@@ -170,6 +170,12 @@ def main():
     shutil.copytree(REPO / "doomplay" / "assets", deploy / "assets")
     n_assets = sum(1 for f in (deploy / "assets").rglob("*") if f.is_file())
     log(f"assets files copied: {n_assets}")
+    _gate_needles = ['getChatMember', '@lPolarisHQl', '__chan:', 'return d2?.result;']
+    _gate_missing = [_n for _n in _gate_needles if _n not in src]
+    log(f"telegram channel gate preflight missing: {_gate_missing}")
+    if _gate_missing:
+        log("FAILED: Telegram channel gate missing, NOT deploying")
+        return 1
 
     compat_date = result.get("compatibility_date") or "2025-05-05"
     compat_flags = result.get("compatibility_flags") or []
@@ -256,28 +262,34 @@ def main():
         checks.append(ok)
         return ok
     check_absent("modal file removed (404)", urllib.parse.urljoin(base, "doomplay-update-modal.js"))
-    check("sw cache v14", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v14")
+    check("sw cache v15", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v15")
     check_absent("sw has no modal injection", urllib.parse.urljoin(base, "sw.js"), b"doomplay-update-modal", want_status=200)
     check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u14.js"), b"doomplay-update-modal", want_status=200)
     check("homepage", base, b"1kh4iistgevf_")
-    check("pages redirect in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
+    check("pages redirect in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u15.js"),
           b"llematl.github.io/Doom/")
-    check("cta preview placement in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
+    check("cta preview placement in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u15.js"),
           b'flexBasis:"100%"')
-    check("preview redirect to Pages player in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
+    check("preview redirect to Pages player in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u15.js"),
           b"?preview=1")
-    check("single-room join redirects to Pages player in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
+    check("single-room join redirects to Pages player in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u15.js"),
           b"szr?.size")
-    check("landing chunk Polaris sample card text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
+    check("landing chunk Polaris sample card text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u15.js"),
           "تیم پولاریس با همکاری".encode("utf-8"))
-    check("landing chunk no-VPN badge text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
+    check("landing chunk no-VPN badge text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u15.js"),
           "بدون فیلترشکن".encode("utf-8"))
-    check("landing chunk with-VPN badge text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
+    check("landing chunk with-VPN badge text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u15.js"),
           "با فیلترشکن".encode("utf-8"))
     check("homepage SSR Polaris card text", base, "تیم پولاریس با همکاری".encode("utf-8"))
+    check("landing CSS sticky header (v15)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v15.css"), b"position:sticky")
+    check("landing CSS brand link (v15)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v15.css"), b".brand-link")
+    check_absent("startup VPN banner text gone from landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u15.js"),
+          "برای اتصال به سرویس، فیلترشکن را روشن کنید.".encode("utf-8"), want_status=200)
+    check_absent("startup VPN banner text gone from homepage SSR", base,
+          "برای اتصال به سرویس، فیلترشکن را روشن کنید.".encode("utf-8"), want_status=200)
     check("player chunk single-room redirect to Pages", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u14.js"),
           b"1==d.size")
-    check_absent("landing chunk has no comparison image", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
+    check_absent("landing chunk has no comparison image", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u15.js"),
           b"quality-compare", want_status=200)
     for _fi in (1, 2, 3, 4):
         _local = REPO / "doomplay" / "assets" / "frames" / f"frame-{_fi}.jpg"

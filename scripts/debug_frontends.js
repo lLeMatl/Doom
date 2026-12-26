@@ -77,6 +77,35 @@ async function main() {
     log(`[CF] canPlayType (Linux chrome): ${info.hevcCanPlay || ''}`);
     check('CF', 'homepage loads + renders', !!resp && resp.status() === 200 && ((info.bodyTextHead || '').length > 150) && (info.buttons || []).length >= 3, `status=${resp ? resp.status() : '?'} textLen=${(info.bodyTextHead || '').length} buttons=${(info.buttons || []).length}`);
 
+    // Header/banner (v15): sticky Chromium header, accessible mobile toggle, no startup VPN banner
+    const headerInfo = await page.evaluate(() => {
+      const h = document.querySelector('header');
+      const cs = h ? getComputedStyle(h) : null;
+      const btn = h ? h.querySelector('.mobile') : null;
+      const br = btn ? btn.getBoundingClientRect() : null;
+      const nav = h ? h.querySelector('nav') : null;
+      return {
+        position: cs ? cs.position : null,
+        top: cs ? cs.top : null,
+        height: h ? Math.round(h.getBoundingClientRect().height) : 0,
+        mobileW: br ? Math.round(br.width) : 0,
+        mobileH: br ? Math.round(br.height) : 0,
+        navId: nav ? nav.id : null,
+        expanded: btn ? btn.getAttribute('aria-expanded') : null,
+        controls: btn ? btn.getAttribute('aria-controls') : null,
+        checkingBanners: document.querySelectorAll('.runtime-banner.checking').length,
+        startupVpnText: (document.body.innerText || '').includes('برای اتصال به سرویس، فیلترشکن را روشن کنید.'),
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    }).catch(e => ({ err: String(e).slice(0, 160) }));
+    log(`[CF] header/banner: ${JSON.stringify(headerInfo).slice(0, 400)}`);
+    check('CF', 'Chromium header sticky + mobile toggle a11y, startup VPN banner gone', !!(headerInfo && headerInfo.position === 'sticky' && headerInfo.top === '0px' && headerInfo.height >= 60 && headerInfo.mobileW >= 40 && headerInfo.mobileH >= 40 && headerInfo.navId === 'primary-nav' && headerInfo.controls === 'primary-nav' && headerInfo.expanded === 'false' && headerInfo.checkingBanners === 0 && !headerInfo.startupVpnText && headerInfo.overflow <= 1), JSON.stringify(headerInfo).slice(0, 260));
+    const headerMenuOpened = await page.evaluate(() => { const b = document.querySelector('header .mobile'); if (!b) return false; b.click(); const n = document.querySelector('header nav'); return !!(n && n.classList.contains('shown') && b.getAttribute('aria-expanded') === 'true'); }).catch(() => false);
+    log(`[CF] header mobile menu opens: ${headerMenuOpened}`);
+    check('CF', 'Chromium header mobile menu toggles with aria-expanded', headerMenuOpened, String(headerMenuOpened));
+    await page.evaluate(() => { const b = document.querySelector('header .mobile'); if (b) b.click(); }).catch(() => {});
+    await sleep(300);
+
     // CTA placement (placement-only fix): preview link below primary+buy, centered, NOT inside primary button
     await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => (b.innerText || '').includes('پیش‌نمایش ۱۵ دقیقه‌ای')), { timeout: 10000 }).catch(() => {});
     const cta = await page.evaluate(() => {
@@ -140,12 +169,12 @@ async function main() {
     check('CF', 'live player chunk has preview cap/sound guard/audio reset', !!(chunkHit && chunkHit.cap && chunkHit.end && chunkHit.guard && chunkHit.reset && chunkHit.single), JSON.stringify(chunkHit).slice(0, 200));
     const landHit = await page.evaluate(async () => {
       try {
-        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u14.js')).text();
-        return { polaris: tx.includes('تیم پولاریس با همکاری'), noVpn: tx.includes('بدون فیلترشکن'), withVpn: tx.includes('با فیلترشکن'), single: tx.includes('szr?.size') };
+        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u15.js')).text();
+        return { polaris: tx.includes('تیم پولاریس با همکاری'), noVpn: tx.includes('بدون فیلترشکن'), withVpn: tx.includes('با فیلترشکن'), single: tx.includes('szr?.size'), bannerGone: !tx.includes('برای اتصال به سرویس، فیلترشکن را روشن کنید.'), headerA11y: tx.includes('aria-controls') && tx.includes('primary-nav') && tx.includes('brand-link') };
       } catch (e) { return { err: String(e).slice(0, 120) }; }
     }).catch(e => ({ err: String(e).slice(0, 120) }));
     log(`[CF] live landing chunk needles: ${JSON.stringify(landHit)}`);
-    check('CF', 'live landing chunk has Polaris card, VPN badges, single-room Pages redirect', !!(landHit && landHit.polaris && landHit.noVpn && landHit.withVpn && landHit.single), JSON.stringify(landHit).slice(0, 200));
+    check('CF', 'live landing chunk has Polaris card, VPN badges, single-room Pages redirect, no startup banner', !!(landHit && landHit.polaris && landHit.noVpn && landHit.withVpn && landHit.single && landHit.bannerGone && landHit.headerA11y), JSON.stringify(landHit).slice(0, 200));
     const clickedPrev = await clickByText(page, 'پیش‌نمایش ۱۵ دقیقه‌ای').catch(() => false);
     log(`[CF] click preview («پیش‌نمایش ۱۵ دقیقه‌ای»): ${clickedPrev}`);
     await sleep(3500);
