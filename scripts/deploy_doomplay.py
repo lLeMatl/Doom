@@ -216,16 +216,27 @@ def main():
         log("FAILED: wrangler deploy failed")
         return 1
 
+    # ---- post-deploy settings: confirm secrets/bindings still present ----
+    st4, settings2 = api_get(f"/accounts/{ACCOUNT}/workers/scripts/{WORKER}/settings")
+    b2 = ((settings2.get("result") or {}).get("bindings") or [])
+    sec2 = [b.get("name") for b in b2 if isinstance(b, dict) and b.get("type") == "secret_text"]
+    log(f"post-deploy settings status={st4} bindings={len(b2)} secret_text(names)={sec2}")
+
     # ---- verify live site ----
     base = str(vars_.get("SITE_URL") or "https://doomplay.altiora-ir.workers.dev/")
     if not base.endswith("/"):
         base += "/"
     checks = []
     def check(label, url, needle):
-        stx, body = fetch_live(url)
-        ok = (stx == 200 and needle in body)
+        ok = False
+        for attempt in range(1, 4):
+            stx, body = fetch_live(url)
+            ok = (stx == 200 and needle in body)
+            log(f"verify {label} attempt={attempt}: status={stx} bytes={len(body)} contains={needle[:40]!r} -> {'PASS' if ok else 'FAIL'}")
+            if ok:
+                break
+            import time as _time; _time.sleep(5)  # asset propagation can lag a few seconds
         checks.append(ok)
-        log(f"verify {label}: status={stx} bytes={len(body)} contains={needle[:40]!r} -> {'PASS' if ok else 'FAIL'}")
         return ok
     check("modal file", urllib.parse.urljoin(base, "doomplay-update-modal.js"),
           b"llematl.github.io/1080p-Telesync-LMHD-SoftSub")
