@@ -183,18 +183,25 @@ async function main() {
     }).catch(() => false);
     check('CF', 'Chromium mobile menu panel fits viewport, 44px+ items, contains پشتیبانی item', panelOK === true);
     const cornerFails = [];
-    for (const w of [1024, 768, 412, 360]) {
+    for (const w of [1024, 768, 640, 412, 360, 320]) {
       await page.setViewport({ width: w, height: 900 });
       await sleep(120);
       const cm = await page.evaluate(() => {
         const q = (s) => document.querySelector(s);
         const burger = q('header .mobile'), brand = q('header .brand-link'), actions = q('header .actions');
         const br = burger.getBoundingClientRect(), bd = brand.getBoundingClientRect(), ac = actions.getBoundingClientRect();
-        return { vw: window.innerWidth, burgerGap: Math.round(window.innerWidth - br.right), actionsGap: Math.round(ac.left), brandC: Math.round((bd.left + bd.right) / 2), gapMid: Math.round((br.left + ac.right) / 2) };
+        let mC = null;
+        try {
+          const walker = document.createTreeWalker(burger.closest('header').querySelector('.brand'), NodeFilter.SHOW_TEXT);
+          let tn = null, nd;
+          while ((nd = walker.nextNode())) { if ((nd.textContent || '').includes('DOOM')) { tn = nd; break; } }
+          if (tn) { const rg = document.createRange(); const ii = tn.textContent.indexOf('M'); rg.setStart(tn, ii); rg.setEnd(tn, ii + 1); const mb = rg.getBoundingClientRect(); mC = Math.round((mb.left + mb.right) / 2); }
+        } catch (e) {}
+        return { vw: window.innerWidth, burgerGap: Math.round(window.innerWidth - br.right), actionsGap: Math.round(ac.left), brandC: Math.round((bd.left + bd.right) / 2), gapMid: Math.round((br.left + ac.right) / 2), btnMid: Math.round(((br.left + br.right) / 2 + (ac.left + ac.right) / 2) / 2), mC };
       }).catch(e => ({ err: String(e).slice(0, 100) }));
       const expC = w >= 731 ? cm.vw / 2 : cm.gapMid; const cErr = cm.err ? 99 : Math.abs(cm.brandC - expC);
       if (!cm || cm.err || cm.burgerGap > 0.05 * w + 20 || cm.actionsGap > 0.05 * w + 20 || cErr > 4) cornerFails.push(w + ':' + JSON.stringify(cm).slice(0, 140));
-      else log(`[CF] corners w=${w} burgerGap=${cm.burgerGap} actionsGap=${cm.actionsGap} centerErr=${cErr}`);
+      else log(`[CF] corners w=${w} burgerGap=${cm.burgerGap} actionsGap=${cm.actionsGap} brandC=${cm.brandC} mC=${cm.mC} gapMid=${cm.gapMid} btnMid=${cm.btnMid} shiftToBtnMid=${cm.mC === null ? '?' : cm.btnMid - cm.mC}`);
     }
     await page.setViewport({ width: 412, height: 915, isMobile: true, hasTouch: true });
     await sleep(200);
