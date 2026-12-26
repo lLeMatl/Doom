@@ -45,26 +45,64 @@
   #time .tdim{color:#9ca3af}
   .spacer{flex:1;min-width:0}
   #vol{width:72px;direction:ltr;accent-color:#3cb179;cursor:pointer}
-  /* ---- Settings menu ---- */
-  .menu{position:absolute;bottom:calc(100% + 10px);right:12px;width:min(320px,calc(100vw - 24px));max-height:min(68vh,520px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#1c1206;border:1px solid rgba(233,180,76,.18);border-radius:16px;padding:14px 16px;display:none;z-index:30;direction:rtl;text-align:right;box-shadow:0 18px 50px rgba(0,0,0,.75);scrollbar-width:thin;scrollbar-color:#4a3517 transparent}
-  .menu.open{display:block}
+  /* ---- Settings panel ---- */
+  .menu{--surface:#2b1c07;--line:#4a3517;--line-soft:rgba(233,180,76,.14);--gold:#e9b44c;--gold-soft:#cbb27f;--accent:#3cb179;--accent-ink:#06231a;--txt:#e8e8e8;--muted:#9ca3af;
+    position:absolute;bottom:calc(100% + 10px);right:12px;width:min(336px,calc(100vw - 24px));max-height:min(72vh,560px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+    padding:0 16px 16px;background:linear-gradient(180deg,#211505,#1a1104);border:1px solid var(--line-soft);border-radius:18px;display:none;z-index:30;direction:rtl;text-align:right;color:var(--txt);
+    box-shadow:0 24px 64px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.05);scrollbar-width:thin;scrollbar-color:#4a3517 transparent}
+  .menu.open{display:block;animation:menuIn .18s cubic-bezier(.2,.8,.3,1)}
+  @keyframes menuIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){.menu.open{animation:none}}
   .menu::-webkit-scrollbar{width:6px}
   .menu::-webkit-scrollbar-thumb{background:#4a3517;border-radius:99px}
-  .menu-sec + .menu-sec{margin-top:14px;padding-top:13px;border-top:1px solid rgba(233,180,76,.14)}
-  .menu h4{margin:0 0 9px;font-size:12px;color:#cbb27f;font-weight:700}
+  .menu::-webkit-scrollbar-track{background:transparent}
+
+  .menu-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;margin:0 -16px;padding:12px 16px 11px;background:linear-gradient(180deg,#211505 74%,rgba(33,21,5,.94));border-bottom:1px solid var(--line-soft);border-radius:18px 18px 0 0}
+  .menu-head .t{flex:1;font-size:13.5px;font-weight:800;color:#fff;letter-spacing:.2px}
+  .menu-x{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:var(--surface);color:var(--gold-soft);cursor:pointer;font-size:13px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none;transition:.15s}
+  .menu-x:hover{background:#3a2609;color:#fff;border-color:#8a6420}
+  .menu-x:focus-visible,.menu .opts button:focus-visible,.choices button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  .menu-sec{margin-top:13px}
+  .menu-sec + .menu-sec{padding-top:13px;border-top:1px solid var(--line-soft)}
+  .sec-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+  .sec-head .lbl{font-size:12px;font-weight:700;color:var(--gold-soft)}
+  .sec-head .val{margin-inline-start:auto;font-size:11.5px;font-weight:800;color:var(--accent);direction:ltr;font-variant-numeric:tabular-nums}
+
   .menu .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-  .menu .opts button{background:#2b1c07;color:#e5e5e5;border:1px solid #4a3517;border-radius:10px;padding:8px 0;cursor:pointer;font-family:inherit;font-size:13px;text-align:center;font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s,color .15s}
-  .menu .opts button:hover{background:#3a2609}
-  .menu .opts button.on{background:#3cb179;color:#06231a;border-color:#3cb179;font-weight:700}
+  .menu .opts button{background:var(--surface);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 0;cursor:pointer;font-family:inherit;font-size:13px;text-align:center;font-variant-numeric:tabular-nums;transition:background .15s,border-color .15s,color .15s}
+  .menu .opts button:hover{background:#3a2609;border-color:#8a6420}
+  .menu .opts button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:800}
   .menu .opts button[data-speed]{direction:ltr;unicode-bidi:isolate}
-  .menu .opts.modes{grid-template-columns:1fr;gap:7px}
-  .menu .opts.modes button{border-radius:999px;padding:9px 12px}
-  .menu .rowline{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:#e5e5e5}
-  .menu .toggle{background:#2b1c07;color:#cbb27f;border:1px solid #4a3517;border-radius:999px;padding:6px 18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;min-width:78px;transition:.15s}
-  .menu .toggle:hover{border-color:#8a6420}
-  .menu .toggle.on{background:#3cb179;color:#06231a;border-color:#3cb179}
-  .menu .quality{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:#9ca3af;line-height:1.9}
-  .menu .chip{direction:ltr;unicode-bidi:isolate;background:rgba(60,177,121,.12);border:1px solid #2f9d63;color:#8fe3b6;border-radius:8px;padding:1px 8px;font-size:11px;font-weight:700;letter-spacing:.4px;white-space:nowrap}
+
+  .choices{display:grid;gap:7px}
+  .choices button{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;color:var(--txt);font-family:inherit;font-size:13px;cursor:pointer;text-align:right;transition:background .15s,border-color .15s}
+  .choices button:hover{background:#3a2609;border-color:#8a6420}
+  .choices button .nm{flex:1;min-width:0}
+  .choices button .nm small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px;direction:ltr;text-align:right}
+  .choices button .mk{width:15px;height:15px;border-radius:50%;border:2px solid #6b5320;flex:none;transition:.15s}
+  .choices button.on{background:rgba(60,177,121,.1);border-color:var(--accent)}
+  .choices button.on .mk{border-color:var(--accent);background:var(--accent)}
+  .choices button.on .nm small{color:#8fe3b6}
+
+  .rowline{display:flex;align-items:center;gap:12px}
+  .rowline .nm{flex:1;min-width:0}
+  .rowline .nm small{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+  .rowline .state{font-size:11.5px;font-weight:700;color:var(--accent);min-width:40px;text-align:left;transition:color .15s}
+  .rowline .state.off{color:var(--muted)}
+  .sw{position:relative;display:block;width:46px;height:26px;flex:none}
+  .sw input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;z-index:1}
+  .sw i{position:absolute;inset:0;border-radius:99px;background:var(--surface);border:1px solid var(--line);transition:.18s}
+  .sw i::after{content:"";position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:#8a6420;transition:.18s}
+  .sw input:checked + i{background:#2f9d63;border-color:var(--accent)}
+  .sw input:checked + i::after{transform:translateX(-20px);background:#eafff4}
+  .sw input:focus-visible + i{outline:2px solid var(--accent);outline-offset:2px}
+
+  .qcard{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.025);border:1px solid var(--line-soft);border-radius:12px;padding:9px 12px}
+  .qcard .qt{flex:1;min-width:0}
+  .qcard .qt b{display:block;font-size:13px;color:#fff;font-weight:800;letter-spacing:.3px}
+  .qcard .qt small{display:block;font-size:11px;color:var(--muted);line-height:1.8;margin-top:2px}
+  .chip{direction:ltr;unicode-bidi:isolate;flex:none;background:rgba(60,177,121,.12);border:1px solid #2f9d63;color:#8fe3b6;border-radius:8px;padding:4px 8px;font-size:10.5px;font-weight:800;letter-spacing:.6px;white-space:nowrap}
   .notice{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.72);z-index:20;padding:16px}
   .notice .card{background:#171009;border:1px solid #3a2a12;border-radius:20px;max-width:480px;width:100%;padding:26px 24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.8)}
   .notice h1{font-size:20px;margin:0 0 10px;color:#fff}
@@ -293,30 +331,49 @@
         <svg viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7v-3zm-2-4h2V7h3V5H5v5zm12 7h-3v2h5v-5h-2v3zM14 5v2h3v3h2V5h-5z"/></svg>
       </button>
     </div>
-    <div class="menu" id="menu" role="dialog" aria-label="تنظیمات پخش">
+    <div class="menu" id="menu" role="dialog" aria-labelledby="menuTitle">
+      <div class="menu-head">
+        <span class="t" id="menuTitle">تنظیمات پخش</span>
+        <button type="button" class="menu-x" id="menuClose" aria-label="بستن تنظیمات">✕</button>
+      </div>
+
       <div class="menu-sec">
-        <h4>سرعت پخش</h4>
-        <div class="opts" id="speedOpts">
-          <button type="button" data-speed="0.5">0.5×</button><button type="button" data-speed="0.75">0.75×</button><button type="button" data-speed="1" class="on">1×</button>
-          <button type="button" data-speed="1.25">1.25×</button><button type="button" data-speed="1.5">1.5×</button><button type="button" data-speed="2">2×</button>
+        <div class="sec-head"><span class="lbl">سرعت پخش</span><span class="val" id="speedNow">1×</span></div>
+        <div class="opts" id="speedOpts" role="radiogroup" aria-label="سرعت پخش">
+          <button type="button" role="radio" aria-checked="false" data-speed="0.5">0.5×</button><button type="button" role="radio" aria-checked="false" data-speed="0.75">0.75×</button><button type="button" role="radio" aria-checked="true" data-speed="1" class="on">1×</button>
+          <button type="button" role="radio" aria-checked="false" data-speed="1.25">1.25×</button><button type="button" role="radio" aria-checked="false" data-speed="1.5">1.5×</button><button type="button" role="radio" aria-checked="false" data-speed="2">2×</button>
         </div>
       </div>
+
       <div class="menu-sec">
         <div class="rowline">
-          <span class="lbl">زیرنویس فارسی</span>
-          <button type="button" id="subToggle" class="toggle on" aria-pressed="true"><span id="subState">روشن</span></button>
+          <span class="nm">زیرنویس فارسی<small>نمایش روی تصویر</small></span>
+          <span class="state" id="subState">روشن</span>
+          <label class="sw"><input type="checkbox" id="subSwitch" aria-label="زیرنویس فارسی" checked><i></i></label>
         </div>
       </div>
+
       <div class="menu-sec">
-        <h4>حالت تماشا</h4>
-        <div class="opts modes" id="modeOpts">
-          <button type="button" data-mode="full" class="on">تماشای کامل فیلم</button>
-          <button type="button" data-mode="preview">پیش‌نمایش ۱۵ دقیقه‌ای</button>
+        <div class="sec-head"><span class="lbl">حالت تماشا</span></div>
+        <div class="choices" id="modeOpts" role="radiogroup" aria-label="حالت تماشا">
+          <button type="button" role="radio" aria-checked="true" data-mode="full" class="on">
+            <span class="mk"></span><span class="nm">تماشای کامل فیلم<small>۰۲:۲۱:۲۴</small></span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" data-mode="preview">
+            <span class="mk"></span><span class="nm">پیش‌نمایش ۱۵ دقیقه‌ای<small>رایگان</small></span>
+          </button>
         </div>
       </div>
+
       <div class="menu-sec">
-        <h4>کیفیت</h4>
-        <div class="quality"><span class="chip">HEVC 1080p</span><span>بهینه برای گوشی‌های ضعیف، بدون افت کیفیت محسوس</span></div>
+        <div class="sec-head"><span class="lbl">کیفیت</span></div>
+        <div class="qcard">
+          <span class="chip">HEVC</span>
+          <div class="qt">
+            <b dir="ltr">1080p</b>
+            <small>بهینه برای گوشی‌های ضعیف، بدون افت کیفیت محسوس</small>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -359,7 +416,11 @@
     topTitle.textContent = 'پیش‌نمایش ۱۵ دقیقه‌ای';
     if (startAt > PREVIEW_LIMIT) startAt = PREVIEW_LIMIT;
     var mb = document.querySelectorAll('#modeOpts button');
-    for (var mi = 0; mi < mb.length; mi++) mb[mi].classList.toggle('on', mb[mi].getAttribute('data-mode') === 'preview');
+    for (var mi = 0; mi < mb.length; mi++) {
+      var hitp = mb[mi].getAttribute('data-mode') === 'preview';
+      mb[mi].classList.toggle('on', hitp);
+      mb[mi].setAttribute('aria-checked', hitp ? 'true' : 'false');
+    }
   }
 
   function fmt(s) {
@@ -465,35 +526,58 @@
   document.getElementById('closeBtn').addEventListener('click', function () { savePos(); location.href = 'https://doomplay.altiora-ir.workers.dev/'; });
 
   var menu = document.getElementById('menu'), gearBtn = document.getElementById('gearBtn');
+  var menuClose = document.getElementById('menuClose');
   function setMenu(open) {
     menu.classList.toggle('open', open);
+    gearBtn.classList.toggle('active', open);
     gearBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) menu.scrollTop = 0;
   }
   gearBtn.addEventListener('click', function (e) { e.stopPropagation(); setMenu(!menu.classList.contains('open')); });
   document.addEventListener('click', function (e) { if (!menu.contains(e.target)) setMenu(false); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
-  document.getElementById('speedOpts').addEventListener('click', function (e) {
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); gearBtn.focus(); }
+  });
+  menuClose.addEventListener('click', function () { setMenu(false); gearBtn.focus(); });
+
+  var speedBox = document.getElementById('speedOpts'), speedNow = document.getElementById('speedNow');
+  function paintSpeed() {
+    var all = speedBox.querySelectorAll('[data-speed]'), rate = v.playbackRate || 1;
+    for (var i = 0; i < all.length; i++) {
+      var hit = Math.abs(parseFloat(all[i].getAttribute('data-speed')) - rate) < 0.01;
+      all[i].classList.toggle('on', hit);
+      all[i].setAttribute('aria-checked', hit ? 'true' : 'false');
+      if (hit && speedNow) speedNow.textContent = all[i].textContent.trim();
+    }
+  }
+  speedBox.addEventListener('click', function (e) {
     var b = e.target.closest('[data-speed]'); if (!b) return;
     v.playbackRate = parseFloat(b.getAttribute('data-speed')) || 1;
-    var all = this.querySelectorAll('[data-speed]');
-    for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
+    paintSpeed();
   });
+  v.addEventListener('ratechange', paintSpeed);
+  paintSpeed();
+
   var subState = document.getElementById('subState');
-  var subToggle = document.getElementById('subToggle');
-  subToggle.addEventListener('click', function () {
-    subsOn = !subsOn;
+  var subSwitch = document.getElementById('subSwitch');
+  function paintSubs() {
+    subSwitch.checked = subsOn;
     subState.textContent = subsOn ? 'روشن' : 'خاموش';
-    subToggle.classList.toggle('on', subsOn);
-    subToggle.setAttribute('aria-pressed', subsOn ? 'true' : 'false');
-    applySubMode();
-  });
+    subState.classList.toggle('off', !subsOn);
+  }
+  subSwitch.addEventListener('change', function () { subsOn = subSwitch.checked; paintSubs(); applySubMode(); });
+  paintSubs();
 
   function setPreviewMode(on) {
     previewMode = on;
     seek.max = on ? PREVIEW_LIMIT : TOTAL;
     topTitle.textContent = on ? 'پیش‌نمایش ۱۵ دقیقه‌ای' : 'تماشای رایگان';
     var bs = document.querySelectorAll('#modeOpts button');
-    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-mode') === (on ? 'preview' : 'full'));
+    for (var i = 0; i < bs.length; i++) {
+      var hit = bs[i].getAttribute('data-mode') === (on ? 'preview' : 'full');
+      bs[i].classList.toggle('on', hit);
+      bs[i].setAttribute('aria-checked', hit ? 'true' : 'false');
+    }
     if (on) {
       if (globalTime() > PREVIEW_LIMIT - 1) seekTo(PREVIEW_LIMIT - 1);
       previewEnd.classList.remove('open');
