@@ -10,7 +10,7 @@ const { execSync } = require('child_process');
 
 const SITE = process.env.SITE_URL || 'https://doomplay.altiora-ir.workers.dev/';
 const OUT_DIR = process.env.SHOTS_DIR || '/tmp/shots';
-const WIDTHS = (process.env.AUDIT_WIDTHS || '360,412,720').split(',').map(Number);
+const WIDTHS = (process.env.AUDIT_WIDTHS || '360,412,720,768,900').split(',').map(Number);
 const ONLY_WIDTH = process.env.AUDIT_ONLY ? Number(process.env.AUDIT_ONLY) : 0;
 const SUMMARY = '/tmp/summary.txt';
 const PREFIX = process.env.AUDIT_PREFIX || 'live';

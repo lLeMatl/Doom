@@ -13,7 +13,7 @@ on:
       widths:
         description: "Comma separated viewport widths"
         required: false
-        default: "360,412,720"
+        default: "360,412,720,768,900"
 permissions:
   contents: write
   issues: write
