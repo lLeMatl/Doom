@@ -1,0 +1,241 @@
+/* Frontend debug of BOTH sites with headless Chromium (system chrome via puppeteer-core).
+   CF: https://doomplay.altiora-ir.workers.dev/   Pages: https://llematl.github.io/Doom/
+   Loads each site, collects console/page errors + failed requests, runs real interactions,
+   prints sanitized PASS/FAIL/WARN lines. No media content, no secrets. Summary -> /tmp/summary.txt */
+const puppeteer = require('puppeteer-core');
+const fs = require('fs');
+const { execSync } = require('child_process');
+
+const OUT = [];
+function log(s) { s = String(s); console.log(s); OUT.push(s); }
+function findChrome() {
+  const cands = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'chrome'];
+  for (const c of cands) {
+    try { const p = execSync('command -v ' + c, { encoding: 'utf8' }).trim(); if (p) return p; } catch (e) {}
+  }
+  for (const p of ['/usr/bin/google-chrome', '/usr/bin/chromium', '/snap/bin/chromium']) {
+    if (fs.existsSync(p)) return p;
+  }
+  return null;
+}
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+async function newPage(browser, label, store) {
+  const page = await browser.newPage();
+  await page.setUserAgent('Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36');
+  await page.setViewport({ width: 412, height: 915, isMobile: true, hasTouch: true });
+  page.on('console', m => { if (['error', 'warning'].includes(m.type())) store.console.push(m.type() + ': ' + m.text().slice(0, 220)); });
+  page.on('pageerror', e => store.pageErrors.push(String(e && e.message || e).slice(0, 220)));
+  page.on('requestfailed', r => store.failed.push((r.url() || '').slice(0, 160) + ' :: ' + (r.failure() && r.failure().errorText || '')));
+  page.on('response', r => { if (r.status() >= 400) store.httpErr.push(r.status() + ' ' + r.url().slice(0, 160)); });
+  return page;
+}
+
+async function clickByText(page, text) {
+  return page.evaluate((t) => {
+    const els = [...document.querySelectorAll('button, a, [role=button]')];
+    const el = els.find(e => (e.innerText || '').includes(t));
+    if (!el) return false;
+    el.click(); return true;
+  }, text);
+}
+
+async function main() {
+  const chromePath = findChrome();
+  log('=== frontend debug (Chromium headless) ===');
+  log('chrome binary: ' + (chromePath || 'NOT FOUND'));
+  if (!chromePath) return 1;
+  const browser = await puppeteer.launch({
+    executablePath: chromePath, headless: 'new',
+    args: ['--no-sandbox', '--disable-gpu', '--autoplay-policy=no-user-gesture-required', '--mute-audio'],
+  });
+  const results = [];
+  const check = (site, name, ok, detail) => {
+    const st = ok === true ? 'PASS' : ok === 'WARN' ? 'WARN' : 'FAIL';
+    results.push({ site, name, st });
+    log(`[${site}] ${st} ${name}${detail ? ' — ' + detail : ''}`);
+  };
+
+  /* ================= Cloudflare site ================= */
+  try {
+    const store = { console: [], pageErrors: [], failed: [], httpErr: [] };
+    const page = await newPage(browser, 'CF', store);
+    const resp = await page.goto('https://doomplay.altiora-ir.workers.dev/', { waitUntil: 'networkidle2', timeout: 60000 }).catch(e => null);
+    log(`[CF] navigation status=${resp ? resp.status() : 'TIMEOUT/ERR'}`);
+    await sleep(2500);
+    const info = await page.evaluate(() => ({
+      title: document.title,
+      rootChildren: document.querySelector('#root, #__next') ? document.querySelector('#root, #__next').children.length : -1,
+      bodyTextHead: (document.body.innerText || '').slice(0, 300).replace(/\s+/g, ' '),
+      buttons: [...document.querySelectorAll('button')].slice(0, 25).map(b => (b.innerText || '').trim().slice(0, 40)),
+      videos: [...document.querySelectorAll('video')].length,
+      hevcCanPlay: (() => { const v = document.createElement('video'); return JSON.stringify({ hvc1: v.canPlayType('video/mp4; codecs="hvc1.1.6.L120.B0"'), hev1: v.canPlayType('video/mp4; codecs="hev1.1.6.L120.B0"'), av1mkv: v.canPlayType('video/x-matroska; codecs="av01.0.05M.08"') }); })(),
+    })).catch(e => ({ err: String(e).slice(0, 200) }));
+    log(`[CF] title=${JSON.stringify(info.title)} rootChildren=${info.rootChildren} videos=${info.videos}`);
+    log(`[CF] body head: ${info.bodyTextHead || info.err || ''}`);
+    log(`[CF] buttons: ${JSON.stringify(info.buttons || [])}`);
+    log(`[CF] canPlayType (Linux chrome): ${info.hevcCanPlay || ''}`);
+    check('CF', 'homepage loads + renders', !!resp && resp.status() === 200 && ((info.bodyTextHead || '').length > 150) && (info.buttons || []).length >= 3, `status=${resp ? resp.status() : '?'} textLen=${(info.bodyTextHead || '').length} buttons=${(info.buttons || []).length}`);
+
+    // Interaction 1: free-watch CTA -> redirect to GitHub Pages
+    const clickedFree = await clickByText(page, 'تماشای رایگان').catch(() => false);
+    log(`[CF] click «تماشای رایگان»: ${clickedFree}`);
+    await sleep(3500);
+    const url1 = page.url();
+    log(`[CF] url after free-watch click: ${url1}`);
+    check('CF', 'free-watch CTA redirects to GitHub Pages', clickedFree && url1.startsWith('https://llematl.github.io/Doom/'), url1.slice(0, 120));
+
+    // Interaction 2: reload CF, click 15-min preview -> player overlay + video
+    await page.goto('https://doomplay.altiora-ir.workers.dev/', { waitUntil: 'networkidle2', timeout: 60000 }).catch(() => {});
+    await sleep(2000);
+    const clickedPrev = await clickByText(page, 'پیش‌نمایش ۱۵ دقیقه‌ای').catch(() => false);
+    log(`[CF] click preview («پیش‌نمایش ۱۵ دقیقه‌ای»): ${clickedPrev}`);
+    await sleep(4000);
+    const pinfo = await page.evaluate(() => {
+      const v = document.querySelector('video');
+      return v ? {
+        src: (v.src || v.currentSrc || '').slice(0, 160),
+        readyState: v.readyState, networkState: v.networkState,
+        err: v.error ? v.error.code + ':' + v.error.message : null,
+        tracks: v.querySelectorAll('track').length,
+        trackSrcs: [...v.querySelectorAll('track')].map(t => t.getAttribute('src')),
+      } : null;
+    }).catch(e => ({ err: String(e).slice(0, 200) }));
+    log(`[CF] preview player video: ${JSON.stringify(pinfo)}`);
+    const hevcSupported = (info.hevcCanPlay || '').includes('"hvc1":"probably"') || (info.hevcCanPlay || '').includes('"hvc1":"maybe"');
+    if (!clickedPrev || !pinfo || !pinfo.src) check('CF', '15-min preview opens player', false, JSON.stringify(pinfo).slice(0, 200));
+    else if (!hevcSupported) check('CF', '15-min preview opens player (HEVC decode unsupported on Linux Chrome = WARN expected)', 'WARN', 'src=' + pinfo.src.slice(0, 120) + ' err=' + JSON.stringify(pinfo.err));
+    else check('CF', '15-min preview opens player', pinfo.src.includes('movie-hevc-v1') || pinfo.src.includes('part1'), pinfo.src.slice(0, 140));
+    await page.close();
+
+    log(`[CF] console errors/warnings: ${store.console.length} ${JSON.stringify(store.console.slice(0, 6))}`);
+    log(`[CF] pageerrors: ${store.pageErrors.length} ${JSON.stringify(store.pageErrors.slice(0, 5))}`);
+    log(`[CF] failed requests: ${store.failed.length} ${JSON.stringify(store.failed.slice(0, 8))}`);
+    log(`[CF] http>=400: ${store.httpErr.length} ${JSON.stringify(store.httpErr.slice(0, 8))}`);
+    check('CF', 'no page JS errors', store.pageErrors.length === 0, store.pageErrors.slice(0, 3).join(' | '));
+    check('CF', 'no console errors', store.console.filter(c => c.startsWith('error')).length === 0, store.console.filter(c => c.startsWith('error')).slice(0, 3).join(' | '));
+  } catch (e) {
+    log(`[CF] EXCEPTION ${String(e).slice(0, 300)}`);
+    check('CF', 'CF debug completed', false, String(e).slice(0, 160));
+  }
+
+  /* ================= GitHub Pages site ================= */
+  try {
+    const store = { console: [], pageErrors: [], failed: [], httpErr: [] };
+    const page = await newPage(browser, 'Pages', store);
+    const resp = await page.goto('https://llematl.github.io/Doom/', { waitUntil: 'networkidle2', timeout: 60000 }).catch(e => null);
+    log(`[Pages] navigation status=${resp ? resp.status() : 'TIMEOUT/ERR'}`);
+    await sleep(2000);
+    const info = await page.evaluate(() => {
+      const v = document.getElementById('v');
+      return {
+        title: document.title,
+        noticeVisible: (() => { const n = document.getElementById('notice'); return n ? getComputedStyle(n).display !== 'none' : false; })(),
+        noticeText: (document.getElementById('notice')?.innerText || '').replace(/\s+/g, ' ').slice(0, 220),
+        hasDeletedText: document.body.innerText.includes('پیش‌نمایش رایگان ۱۵ دقیقه‌ای، خرید بلیت'),
+        videoSrc: v ? (v.src || '').slice(0, 160) : null,
+        trackSrc: document.getElementById('trk')?.getAttribute('src'),
+        eqBtn: !!document.getElementById('eqBtn'),
+        seekExists: !!document.getElementById('seek'),
+        hevcCanPlay: (() => { const x = document.createElement('video'); return x.canPlayType('video/mp4; codecs="hvc1.1.6.L120.B0"'); })(),
+      };
+    }).catch(e => ({ err: String(e).slice(0, 200) }));
+    log(`[Pages] title=${JSON.stringify(info.title)} noticeVisible=${info.noticeVisible}`);
+    log(`[Pages] notice: ${info.noticeText || info.err || ''}`);
+    log(`[Pages] videoSrc=${info.videoSrc} track=${info.trackSrc} hevcCanPlay=${info.hevcCanPlay}`);
+    check('Pages', 'site loads (200)', !!resp && resp.status() === 200, `status=${resp ? resp.status() : '?'}`);
+    check('Pages', 'pre-play VPN notice visible', info.noticeVisible === true && (info.noticeText || '').includes('فیلترشکن'), (info.noticeText || '').slice(0, 120));
+    check('Pages', 'deleted preview/tickets paragraph absent', info.hasDeletedText === false, '');
+    check('Pages', 'player + HEVC part1 + subtitle track present', !!info.videoSrc && info.videoSrc.includes('part1') && !!info.trackSrc && info.trackSrc.includes('hevc-part1'), `${info.videoSrc || ''} track=${info.trackSrc || ''}`);
+
+    // Interaction: start button -> playback attempt
+    const clickedStart = await page.evaluate(() => { const b = document.getElementById('startBtn'); if (b) { b.click(); return true; } return false; }).catch(() => false);
+    await sleep(3500);
+    const pstate = await page.evaluate(() => {
+      const v = document.getElementById('v');
+      return v ? { paused: v.paused, readyState: v.readyState, networkState: v.networkState, errCode: v.error ? v.error.code : null, src: (v.currentSrc || v.src || '').slice(0, 140) } : null;
+    }).catch(e => ({ err: String(e).slice(0, 160) }));
+    log(`[Pages] after start click: ${JSON.stringify(pstate)}`);
+    const hevcSup = info.hevcCanPlay && info.hevcCanPlay !== '';
+    if (!hevcSup) check('Pages', 'playback attempt after VPN notice (HEVC unsupported on Linux Chrome = WARN expected)', 'WARN', `canPlay="" readyState=${pstate && pstate.readyState} err=${pstate && pstate.errCode}`);
+    else check('Pages', 'playback starts after VPN notice', pstate && (pstate.readyState >= 2 || !pstate.paused), JSON.stringify(pstate).slice(0, 200));
+
+    // Audio Lab interactions
+    const labOpened = await page.evaluate(() => { const b = document.getElementById('eqBtn'); if (b) { b.click(); return true; } return false; }).catch(() => false);
+    await sleep(800);
+    const lab1 = await page.evaluate(() => ({
+      open: document.getElementById('lab')?.classList.contains('open'),
+      canvas: !!document.getElementById('eqCanvas'),
+      gainBefore: document.getElementById('gainVal')?.innerText,
+    })).catch(e => ({ err: String(e).slice(0, 160) }));
+    log(`[Pages] audio lab opened=${labOpened} state=${JSON.stringify(lab1)}`);
+    check('Pages', 'Audio Lab opens', labOpened && lab1.open === true && lab1.canvas === true, JSON.stringify(lab1).slice(0, 160));
+
+    const presetOk = await page.evaluate(() => {
+      const b = document.querySelector('[data-preset="dialogue"]'); if (!b) return 'no-preset-btn';
+      b.click();
+      return document.getElementById('gainVal')?.innerText || '';
+    }).catch(e => 'err:' + String(e).slice(0, 120));
+    log(`[Pages] dialogue preset -> gain label: ${presetOk}`);
+    check('Pages', 'EQ dialogue preset applies (+5dB @1.3K)', String(presetOk).includes('5'), String(presetOk));
+
+    // Canvas drag on the 1.3K point
+    let dragOk = false, dragDetail = '';
+    try {
+      const box = await page.evaluate(() => { const c = document.getElementById('eqCanvas'); const r = c.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+      const fx = 54 + (Math.log10(1300) - Math.log10(63)) / (Math.log10(16000) - Math.log10(63)) * (920 - 54 - 18);
+      const fy5 = 26 + (12 - 5) / 24 * (320 - 44 - 26);
+      const sx = box.x + fx / 920 * box.w, sy = box.y + fy5 / 320 * box.h;
+      const before = await page.evaluate(() => document.getElementById('gainVal')?.innerText);
+      await page.mouse.move(sx, sy); await page.mouse.down();
+      await page.mouse.move(sx, sy - box.h * 0.18, { steps: 8 });
+      await page.mouse.up();
+      await sleep(300);
+      const after = await page.evaluate(() => document.getElementById('gainVal')?.innerText);
+      dragDetail = `before=${before} after=${after}`;
+      dragOk = before !== after;
+    } catch (e) { dragDetail = String(e).slice(0, 160); }
+    log(`[Pages] canvas drag: ${dragDetail}`);
+    check('Pages', 'EQ canvas point draggable (gain changes)', dragOk, dragDetail);
+
+    // Settings gear + speed
+    const gear = await page.evaluate(() => {
+      document.getElementById('labClose')?.click();
+      const g = document.getElementById('gearBtn'); if (g) g.click();
+      const m = document.getElementById('menu');
+      const open = m ? m.classList.contains('open') : false;
+      const sp = document.querySelector('[data-speed="1.5"]'); if (sp) sp.click();
+      return { open, rate: document.getElementById('v')?.playbackRate };
+    }).catch(e => ({ err: String(e).slice(0, 160) }));
+    log(`[Pages] settings gear: ${JSON.stringify(gear)}`);
+    check('Pages', 'settings menu opens + speed 1.5x applies', gear && gear.open === true && gear.rate === 1.5, JSON.stringify(gear).slice(0, 160));
+
+    log(`[Pages] console errors/warnings: ${store.console.length} ${JSON.stringify(store.console.slice(0, 6))}`);
+    log(`[Pages] pageerrors: ${store.pageErrors.length} ${JSON.stringify(store.pageErrors.slice(0, 5))}`);
+    log(`[Pages] failed requests: ${store.failed.length} ${JSON.stringify(store.failed.slice(0, 8))}`);
+    log(`[Pages] http>=400: ${store.httpErr.length} ${JSON.stringify(store.httpErr.slice(0, 8))}`);
+    check('Pages', 'no page JS errors', store.pageErrors.length === 0, store.pageErrors.slice(0, 3).join(' | '));
+    check('Pages', 'no console errors', store.console.filter(c => c.startsWith('error')).length === 0, store.console.filter(c => c.startsWith('error')).slice(0, 3).join(' | '));
+    await page.close();
+  } catch (e) {
+    log(`[Pages] EXCEPTION ${String(e).slice(0, 300)}`);
+    check('Pages', 'Pages debug completed', false, String(e).slice(0, 160));
+  }
+
+  await browser.close().catch(() => {});
+  const fails = results.filter(r => r.st === 'FAIL'), warns = results.filter(r => r.st === 'WARN');
+  log(`=== SUMMARY: ${results.length} checks, PASS=${results.filter(r => r.st === 'PASS').length} WARN=${warns.length} FAIL=${fails.length} ===`);
+  fails.forEach(f => log(`FAILED: [${f.site}] ${f.name}`));
+  warns.forEach(w => log(`WARNED: [${w.site}] ${w.name}`));
+  log('=== debug done ===');
+  return fails.length ? 1 : 0;
+}
+
+main().then(rc => {
+  try { fs.writeFileSync('/tmp/summary.txt', OUT.join('\n').slice(0, 14000) + '\n', 'utf8'); } catch (e) {}
+  process.exit(rc || 0);
+}).catch(e => {
+  log('FATAL ' + String(e).slice(0, 300));
+  try { fs.writeFileSync('/tmp/summary.txt', OUT.join('\n').slice(0, 14000) + '\n', 'utf8'); } catch (e2) {}
+  process.exit(1);
+});

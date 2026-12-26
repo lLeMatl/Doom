@@ -57,7 +57,7 @@ to v7 to bust returning-visitor caches.
 Worker `doomplay` on 2026-12-26 via `../scripts/deploy_doomplay.py`
 (wrangler dry-run gated; versions `850064a2…`, `24b8e838…`, v3 `ed160585…`,
 v4 minimal modal `24c46be6…`, v5 MKV player `0fffd6e4…`, v6 modal-removed
-`74003b82…`, then ticket fix `17fe6e60…`, then HEVC two-part player `72e3b167…`, then GitHub Pages full player + CF redirect `cf89ad05…` current).
+`74003b82…`, then ticket fix `17fe6e60…`, then HEVC two-part player `72e3b167…`, then GitHub Pages full player + CF redirect `cf89ad05…`, then favicon/CORS-probe fixes (Chromium debug #43) current).
 Live verification passed: `/doomplay-update-modal.js` returns 404, entry chunk
 contains no loader, `sw.js` is v8 with no modal injection, homepage 200,
 player chunk contains the HEVC part1 (movie-hevc-v1) source + part1 VTT track,
