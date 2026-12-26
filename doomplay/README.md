@@ -50,7 +50,7 @@ HTML/JS/CSS resolves to a saved file (0 missing).
 was deleted on purpose: the player streams two HEVC MP4 parts hosted on the GitHub Release
 `movie-hevc-v1` (x265 fast CRF19 from the user MKV, AAC copied; parts
 1,142,237,955 + 1,104,780,763 bytes) sequentially — part1 ends, part2
-starts automatically with the shifted subtitle (994+631 cues). Full playback for free viewers lives on the GitHub Pages site (`../docs/`, https://llematl.github.io/Doom/) — same sequential HEVC player (parts straight from the Release) with a pre-play notice to turn VPN off; the Cloudflare free-watch CTA redirects there (with `?start=` resume), while the 15-minute preview and paid room playback remain in the Cloudflare player. No modal script, loader, or SW injection remains;
+starts automatically with the shifted subtitle (994+631 cues). Full playback for free viewers lives on the GitHub Pages site (`../docs/`, mirrored at repo-root `index.html` because the Pages source on GitHub is `main:/` — https://llematl.github.io/Doom/) — same sequential HEVC player (parts straight from the Release) with a pre-play notice to turn VPN off; the Cloudflare free-watch CTA redirects there (with `?start=` resume), while the 15-minute preview and paid room playback remain in the Cloudflare player. No modal script, loader, or SW injection remains;
 entry chunk renamed `-u5` -> `-u6.js` (v6) -> `-u7.js` and SW bumped
 to v7 to bust returning-visitor caches.
 **Deployed live:** merged to `main` (PR #12) and deployed to the Cloudflare
