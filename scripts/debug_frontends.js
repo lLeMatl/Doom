@@ -237,7 +237,7 @@ async function main() {
           const pb = preview.getBoundingClientRect();
           const prim = document.querySelector('.cta .primary'), sec2 = document.querySelector('.cta .secondary');
           const pr = R(prim), sr = R(sec2);
-          if (pr && sr) pv = { delta: Math.round(Math.abs((pb.left + pb.right) / 2 - (Math.min(pr.left, sr.left) + Math.max(pr.right, sr.right)) / 2)), mt: parseFloat(getComputedStyle(preview).marginTop) || 0 };
+          if (pr && sr) pv = { delta: Math.round(Math.abs((pb.left + pb.right) / 2 - (Math.min(pr.left, sr.left) + Math.max(pr.right, sr.right)) / 2)), rdelta: Math.round(Math.abs(pb.right - Math.max(pr.right, sr.right))), ta: getComputedStyle(preview).textAlign, mt: parseFloat(getComputedStyle(preview).marginTop) || 0 };
         }
         return {
           vw: window.innerWidth, sampleRows: rowsOf(sampleEls), sampleN: sampleEls.length, secs: secs.length, pv,
@@ -256,12 +256,15 @@ async function main() {
         for (const [k, v] of [['gap1', lm.gap1], ['gap2', lm.gap2], ['gap3', lm.gap3]]) if (v === null || Math.abs(v - token) > 2) layoutFails.push(w + ':' + k + '=' + v + ' exp' + token);
         const expHero = w > 730 ? 28 : 40;
         if (lm.heroRooms === null || Math.abs(lm.heroRooms - expHero) > 2) layoutFails.push(w + ':heroRooms=' + lm.heroRooms + ' exp' + expHero);
-        if (w <= 1100 && lm.pv && !(lm.pv.delta <= 6 && lm.pv.mt >= 8)) layoutFails.push(w + ':preview ' + JSON.stringify(lm.pv));
+        if (lm.pv) {
+          if (w > 730 && !(lm.pv.rdelta <= 6 && lm.pv.mt >= 8 && (lm.pv.ta === 'right' || lm.pv.ta === 'start'))) layoutFails.push(w + ':preview-right ' + JSON.stringify(lm.pv));
+          if (w <= 730 && !(lm.pv.delta <= 6 && lm.pv.mt >= 8)) layoutFails.push(w + ':preview-center ' + JSON.stringify(lm.pv));
+        }
       }
     }
     await page.setViewport({ width: 412, height: 915, isMobile: true, hasTouch: true });
     await sleep(150);
-    check('CF', 'Chromium layout system (uniform section gaps, samples 2x2 desktop/1-col mobile, preview centered under CTAs)', layoutFails.length === 0, layoutFails.join(' | ').slice(0, 240));
+    check('CF', 'Chromium layout system (uniform section gaps, samples 2x2 desktop/1-col mobile, preview right-aligned under CTAs (>730px))', layoutFails.length === 0, layoutFails.join(' | ').slice(0, 240));
 
     // CTA placement (placement-only fix): preview link below primary+buy, centered, NOT inside primary button
     await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => (b.innerText || '').includes('پیش‌نمایش ۱۵ دقیقه‌ای')), { timeout: 10000 }).catch(() => {});
@@ -326,7 +329,7 @@ async function main() {
     check('CF', 'live player chunk has preview cap/sound guard/audio reset', !!(chunkHit && chunkHit.cap && chunkHit.end && chunkHit.guard && chunkHit.reset && chunkHit.single), JSON.stringify(chunkHit).slice(0, 200));
     const landHit = await page.evaluate(async () => {
       try {
-        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u21.js')).text();
+        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u22.js')).text();
         return { polaris: tx.includes('تیم پولاریس با همکاری'), noVpn: tx.includes('بدون فیلترشکن'), withVpn: tx.includes('با فیلترشکن'), single: tx.includes('szr?.size'), bannerGone: !tx.includes('برای اتصال به سرویس، فیلترشکن را روشن کنید.'), headerA11y: tx.includes('aria-controls') && tx.includes('primary-nav') && tx.includes('brand-link') };
       } catch (e) { return { err: String(e).slice(0, 120) }; }
     }).catch(e => ({ err: String(e).slice(0, 120) }));

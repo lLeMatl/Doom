@@ -172,16 +172,17 @@ header .actions .outline{flex:none;white-space:nowrap}
   header .actions .outline svg{width:13px;height:13px}
 }
 
-/* v24: fixed section-spacing rhythm + balanced gallery + centered preview link.
+/* v25: fixed section-spacing rhythm + balanced gallery + centered preview link.
    --sp-section is the single vertical rhythm between major sections (56px desktop, 40px mobile);
    the rooms block uses half of it after the hero because the poster fade already occupies the rest.
    Gallery: 2x2 two-per-row on desktop / desktop-mode phones, one-per-row on true mobile (<=730px).
-   Preview link: centered under the two CTA buttons at <=1100px (incl. desktop-mode phones). */
+   Preview link: right-aligned (RTL start) under the two CTA buttons on >730px incl. desktop-mode phones — never centered; 10px top margin at all widths. */
 :root{--sp-section:56px;--sp-section-sm:40px}
 .samples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .rooms{padding-top:28px}
 .sec{margin-top:var(--sp-section)!important;margin-bottom:0!important}
 footer.wrap{margin-top:var(--sp-section)!important}
 .runtime-banner{margin-bottom:0}
-@media (max-width:1100px){.cta{justify-content:center}.cta button:not(.primary){margin-top:10px!important}}
+.cta button:not(.primary){margin-top:10px!important}
+@media (min-width:731px){.cta button:not(.primary){text-align:right!important}}
 @media (max-width:730px){:root{--sp-section:var(--sp-section-sm)}.rooms{padding-top:var(--sp-section-sm)}.samples{grid-template-columns:1fr;gap:12px}}
