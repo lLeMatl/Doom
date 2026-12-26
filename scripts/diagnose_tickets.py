@@ -96,6 +96,7 @@ def main():
         log(f"aggregates failed: {str(e)[:200]}")
 
     # --- latest approved tickets with real timestamps + member state (never print code)
+    now_ms = int(time.time() * 1000)
     def iso(ms):
         try: return datetime.fromtimestamp(ms/1000, timezone.utc).strftime("%Y-%m-%d %H:%M")
         except Exception: return "?"
