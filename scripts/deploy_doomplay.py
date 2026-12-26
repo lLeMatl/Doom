@@ -242,8 +242,8 @@ def main():
           b"llematl.github.io/1080p-Telesync-LMHD-SoftSub")
     check("modal file title", urllib.parse.urljoin(base, "doomplay-update-modal.js"),
           "دووم پلی آپدیت شد".encode("utf-8"))
-    check("sw cache v2", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v2")
-    check("chunk loader", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_.js"),
+    check("sw cache v2", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v3")
+    check("chunk loader", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u3.js"),
           b"doomplay-update-modal")
     check("homepage", base, b"1kh4iistgevf_")
     if all(checks):

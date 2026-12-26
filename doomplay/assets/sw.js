@@ -1,4 +1,4 @@
-const CACHE_NAME = "doomplay-public-shell-v2";
+const CACHE_NAME = "doomplay-public-shell-v3";
 const SHELL_URL = new URL("/", self.location.origin).href;
 const PUBLIC_ASSET = /^\/_next\/static\/.+\.(?:js|css|woff2)$/i;
 const PUBLIC_IMAGES = new Set([
@@ -12,6 +12,16 @@ const PUBLIC_IMAGES = new Set([
 
 function isPublicAsset(url) {
   return PUBLIC_ASSET.test(url.pathname) || PUBLIC_IMAGES.has(url.pathname);
+}
+
+const MODAL_SCRIPT = '<script src="/doomplay-update-modal.js?v=3" defer></script>';
+function injectModal(html, response) {
+  if (!html.includes("</body>") || html.includes("doomplay-update-modal")) return null;
+  const injected = html.replace("</body>", MODAL_SCRIPT + "</body>");
+  const headers = new Headers(response.headers);
+  headers.delete("content-length");
+  headers.delete("content-encoding");
+  return new Response(injected, { status: response.status, statusText: response.statusText, headers });
 }
 
 async function savePublic(cache, request, response) {
@@ -31,7 +41,7 @@ self.addEventListener("install", (event) => {
       const response = await fetch(request);
       if (response.ok && response.type === "basic") {
         const html = await response.clone().text();
-        await cache.put(request, response.clone());
+        await cache.put(request, injectModal(html, response) || response.clone());
         const assets = new Set();
         for (const match of html.matchAll(/(?:src|href)=["']([^"']+)["']/g)) {
           try {
@@ -85,8 +95,13 @@ self.addEventListener("fetch", (event) => {
     if (isShellNavigation) {
       try {
         const response = await fetch(request);
-        await savePublic(cache, new Request(new URL("/", self.location.origin)), response);
-        return response;
+        let out = response;
+        try {
+          const injected = injectModal(await response.clone().text(), response);
+          if (injected) out = injected;
+        } catch {}
+        await savePublic(cache, new Request(new URL("/", self.location.origin)), out);
+        return out;
       } catch {
         return (await cache.match(SHELL_URL)) || Response.error();
       }
