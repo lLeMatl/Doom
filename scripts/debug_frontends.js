@@ -219,6 +219,9 @@ async function main() {
       if (w === 412) await page.setViewport({ width: w, height: 915, isMobile: true, hasTouch: true });
       else await page.setViewport({ width: w, height: 900 });
       await sleep(180);
+      await page.waitForFunction(() => { const el = document.querySelector('.plans .plan'); return el && el.getBoundingClientRect().width > 0; }, { timeout: 10000 }).catch(() => {});
+      if (w === 412) await page.waitForFunction(() => [...document.querySelectorAll('.cta button')].some(e => !(e.classList || []).contains('primary')), { timeout: 10000 }).catch(() => {});
+      await sleep(120);
       const lm = await page.evaluate(() => {
         const rowsOf = (els) => { const tops = {}; els.forEach(e => { const tp = Math.round(e.getBoundingClientRect().top); tops[tp] = (tops[tp] || 0) + 1; }); return Object.values(tops).sort((a, b) => b - a); };
         const sampleEls = [...document.querySelectorAll('.samples > a')];
