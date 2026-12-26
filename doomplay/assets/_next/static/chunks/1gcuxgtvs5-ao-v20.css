@@ -124,3 +124,34 @@ header .brand-link:hover{filter:drop-shadow(0 0 10px rgba(60,177,121,.35))}
 }
 header .actions .support{display:none!important}
 
+/* v20: obsessive header polish — unified control heights/radii, nowrap ورود button, compact steps; softer muted card accents */
+header .brand svg{display:block}
+header .actions .outline{flex:none;white-space:nowrap}
+@media (min-width:1101px){
+  header .actions .outline{height:44px;min-height:44px;border-radius:12px}
+}
+@media (max-width:1100px){
+  header .mobile{width:44px;height:44px;min-width:44px;border-radius:12px}
+  header .mobile svg{width:22px;height:22px}
+  header .actions .outline{height:44px;min-height:44px;border-radius:12px;padding:0 14px;font-size:14px;gap:6px}
+  header .actions .outline svg{width:18px;height:18px;flex:none}
+}
+@media (max-width:730px){
+  header .mobile{width:42px;height:42px;min-width:42px}
+  header .actions .outline{height:42px;min-height:42px;padding:0 12px;font-size:13px}
+}
+@media (max-width:480px){
+  header .bar{gap:6px}
+  header .brand{font-size:16px}
+  header .brand svg{width:21px;height:24px}
+  header .mobile{width:40px;height:40px;min-width:40px}
+  header .mobile svg{width:20px;height:20px}
+  header .actions .outline{height:40px;min-height:40px;padding:0 10px;font-size:12.5px;gap:5px}
+  header .actions .outline svg{width:16px;height:16px}
+}
+@media (max-width:340px){
+  header .brand{font-size:14px;letter-spacing:-.8px}
+  header .brand svg{width:18px;height:21px}
+  header .actions .outline{font-size:12px;padding:0 8px}
+}
+

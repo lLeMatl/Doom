@@ -151,9 +151,10 @@ async function main() {
           burgerH: burV ? r(burger).h : 0,
           supH: vis(sup) ? r(sup).h : 0,
           outH: vis(out) ? r(out).h : 0,
+          outWrap: !!out && out.scrollHeight > out.clientHeight + 1,
         };
       }).catch(e => ({ err: String(e).slice(0, 100) }));
-      if (!m || m.err || m.barOverflow > 1 || m.overlapBA || m.overlapBN || m.overlapNA || m.navV === m.burV || (m.burV && m.burgerH < 40) || (m.supH && m.supH < 40) || (m.outH && m.outH < 38)) {
+      if (!m || m.err || m.barOverflow > 1 || m.overlapBA || m.overlapBN || m.overlapNA || m.navV === m.burV || (m.burV && m.burgerH < 40) || (m.supH && m.supH < 40) || (m.outH && m.outH < 38) || m.outWrap || (m.burV && m.burgerH !== m.outH)) {
         sweepFails.push(w + ':' + JSON.stringify(m).slice(0, 150));
       } else {
         log(`[CF] sweep w=${w} docOverflow=${m.docOverflow} barOverflow=${m.barOverflow} nav=${m.navV} burger=${m.burV}`);
@@ -197,6 +198,12 @@ async function main() {
     await page.setViewport({ width: 412, height: 915, isMobile: true, hasTouch: true });
     await sleep(200);
     check('CF', 'Chromium header corners+center (burger right corner, brand centered, ورود با بلیت left corner)', cornerFails.length === 0, cornerFails.join(' | ').slice(0, 240));
+    const supBarOK = await page.evaluate(() => {
+      const inActions = document.querySelector('header .actions .support');
+      const inNav = document.querySelector('header nav .support');
+      return !inActions && !!inNav;
+    }).catch(() => false);
+    check('CF', 'Chromium support button absent from header bar (lives in nav/menu only)', supBarOK === true);
 
     // CTA placement (placement-only fix): preview link below primary+buy, centered, NOT inside primary button
     await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => (b.innerText || '').includes('پیش‌نمایش ۱۵ دقیقه‌ای')), { timeout: 10000 }).catch(() => {});
@@ -261,7 +268,7 @@ async function main() {
     check('CF', 'live player chunk has preview cap/sound guard/audio reset', !!(chunkHit && chunkHit.cap && chunkHit.end && chunkHit.guard && chunkHit.reset && chunkHit.single), JSON.stringify(chunkHit).slice(0, 200));
     const landHit = await page.evaluate(async () => {
       try {
-        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u18.js')).text();
+        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u19.js')).text();
         return { polaris: tx.includes('تیم پولاریس با همکاری'), noVpn: tx.includes('بدون فیلترشکن'), withVpn: tx.includes('با فیلترشکن'), single: tx.includes('szr?.size'), bannerGone: !tx.includes('برای اتصال به سرویس، فیلترشکن را روشن کنید.'), headerA11y: tx.includes('aria-controls') && tx.includes('primary-nav') && tx.includes('brand-link') };
       } catch (e) { return { err: String(e).slice(0, 120) }; }
     }).catch(e => ({ err: String(e).slice(0, 120) }));
