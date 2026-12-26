@@ -172,7 +172,7 @@ header .actions .outline{flex:none;white-space:nowrap}
   header .actions .outline svg{width:13px;height:13px}
 }
 
-/* v23: fixed section-spacing rhythm + balanced gallery + centered preview link.
+/* v24: fixed section-spacing rhythm + balanced gallery + centered preview link.
    --sp-section is the single vertical rhythm between major sections (56px desktop, 40px mobile);
    the rooms block uses half of it after the hero because the poster fade already occupies the rest.
    Gallery: 2x2 two-per-row on desktop / desktop-mode phones, one-per-row on true mobile (<=730px).
