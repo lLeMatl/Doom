@@ -178,14 +178,14 @@ header .actions .outline{flex:none;white-space:nowrap}
 
 :root{--dp-radius:18px}
 
-/* ---- room cards: one rhythm, price pinned to the bottom ---- */
-.plan{display:flex;flex-direction:column;justify-content:center;min-height:150px;padding:20px 24px;border-radius:var(--dp-radius)}
+/* ---- room cards: natural height, price row aligned across the three cards ---- */
+.plan{display:flex;flex-direction:column;justify-content:flex-start;padding:20px 24px;border-radius:var(--dp-radius)}
 .plan strong{line-height:1.55}
-.plan .feature{margin:6px 0 10px;flex-wrap:wrap;row-gap:6px}
-.plan .netbadge{margin-bottom:12px;align-self:flex-start}
-.plan .cost{margin-top:auto;line-height:1.4}
+.plan .feature{margin:6px 0 8px;flex-wrap:wrap;row-gap:6px}
+.plan .netbadge{margin-bottom:10px;align-self:flex-start}
+.plan .cost{margin-top:auto;padding-top:6px;line-height:1.4}
 .plan .ticketArt{opacity:.92;pointer-events:none}
-@media (max-width:1150px){.plan{padding:18px 20px;min-height:144px}}
+@media (max-width:1150px){.plan{padding:18px 20px}}
 
 /* ---- hero + rooms: centered composition up to tablet width instead of the
    right-aligned 380px block that used to sit on top of the artwork ---- */
@@ -201,7 +201,7 @@ header .actions .outline{flex:none;white-space:nowrap}
   .plans{grid-template-columns:1fr;gap:14px}
 }
 
-/* ---- phones: a touch tighter, cards keep their own width ---- */
+/* ---- phones: a touch tighter, title row keeps its two ends ---- */
 @media (max-width:730px){
   .rooms{max-width:560px;padding-top:30px}
   .plans{gap:12px}
@@ -210,12 +210,21 @@ header .actions .outline{flex:none;white-space:nowrap}
 
 /* ---- sample frames: symmetrical 2x2 gallery above phone width ---- */
 @media (min-width:731px){
-  section.wrap > div[style*="auto-fit"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:920px}
+  section.wrap > div[style*="auto-fit"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:760px;margin-inline:auto}
 }
 
-/* ---- long copy: comfortable line length and section rhythm ---- */
+/* ---- story card: one centred prose column, comfortable line length ---- */
 @media (min-width:731px){
-  section.wrap h2,section.wrap p{max-width:660px!important}
+  section.wrap > div[style*="135deg"]{max-width:760px;margin-inline:auto;padding:24px 22px!important}
+  section.wrap h2,section.wrap > div[style*="135deg"] p{max-width:660px!important}
 }
+
+/* ---- desktop hero: keep the artwork readable behind the copy ---- */
+@media (min-width:1025px){
+  .details p{color:#e4dbc9;text-shadow:0 2px 16px rgba(0,0,0,.9)}
+  .movie{text-shadow:0 4px 28px rgba(0,0,0,.92)}
+}
+
+/* ---- section rhythm ---- */
 section.wrap + section.wrap{margin-top:6px}
 footer{margin-top:44px!important}

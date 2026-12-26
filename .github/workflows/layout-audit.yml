@@ -4,6 +4,7 @@ on:
     paths:
       - "scripts/layout_audit.js"
       - ".github/workflows/layout-audit.yml"
+      - "doomplay/assets/_next/static/chunks/*.css"
   workflow_dispatch:
     inputs:
       site_url:
