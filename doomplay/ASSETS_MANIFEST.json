@@ -3,7 +3,7 @@
   "fetched_at": "2026-12-25T19:35:32.770527+00:00",
   "asset_count": 29,
   "page_count": 1,
-  "asset_bytes": 3623037,
+  "asset_bytes": 3620008,
   "by_extension": {
     ".css": 2,
     ".jpg": 6,
@@ -185,7 +185,7 @@
       "url": "/sw.js",
       "path": "/sw.js",
       "size": 4178,
-      "sha256": "12105d12b3abfb00",
+      "sha256": "fa1f70ac5e07e772",
       "content_type": "text/javascript"
     },
     {
@@ -205,15 +205,15 @@
     {
       "url": "/doomplay-update-modal.js",
       "path": "/doomplay-update-modal.js",
-      "size": 8892,
-      "sha256": "a4c34ce3b95f7d4d",
+      "size": 5863,
+      "sha256": "4c9906b4127b7f41",
       "content_type": "application/javascript"
     },
     {
-      "url": "/_next/static/chunks/1kh4iistgevf_-u3.js",
-      "path": "/_next/static/chunks/1kh4iistgevf_-u3.js",
+      "url": "/_next/static/chunks/1kh4iistgevf_-u4.js",
+      "path": "/_next/static/chunks/1kh4iistgevf_-u4.js",
       "size": 229638,
-      "sha256": "4e96b2ee6e2cd715",
+      "sha256": "34749a3d6406c44e",
       "content_type": "application/javascript"
     }
   ],
@@ -228,7 +228,7 @@
   "update_modal": {
     "file": "/doomplay-update-modal.js",
     "url": "https://llematl.github.io/1080p-Telesync-LMHD-SoftSub/",
-    "note": "v3: opens every visit, exact text 'برای دیدن بهترین کیفیت دووم پلی رو آپدیت کنید'; entry chunk renamed to 1kh4iistgevf_-u3.js (cache-bust), sw v3 injects modal script into HTML navigations."
+    "note": "v4 minimal: simple dark card, title + exact sentence + button only; entry chunk renamed to 1kh4iistgevf_-u4.js, sw v4 injects modal script (?v=4) into HTML navigations."
   },
-  "modal_version": 3
+  "modal_version": 4
 }

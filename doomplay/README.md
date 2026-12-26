@@ -51,13 +51,13 @@ every visit — «دووم پلی آپدیت شد … برای دیدن بهتر
 آپدیت کنید» — links to <https://llematl.github.io/1080p-Telesync-LMHD-SoftSub/>,
 and stops online playback (pauses/blocks every `<video>`/`<audio>` and `play()`).
 Loaded by a `<script defer>` in `site-pages/index.html` and by a tiny loader
-appended to the always-loaded entry chunk `_next/static/chunks/1kh4iistgevf_-u3.js`
-(SW cache bumped to v3, which also injects the modal script into HTML navigations). ⚠️ Re-running the frontend crawler against the live
+appended to the always-loaded entry chunk `_next/static/chunks/1kh4iistgevf_-u4.js`
+(SW cache bumped to v4, which also injects the modal script into HTML navigations; modal design is minimal: plain dark card, no badge/icon/animation). ⚠️ Re-running the frontend crawler against the live
 site before this modal is deployed there will overwrite that loader chunk —
 re-apply it after any re-import.
 **Deployed live:** merged to `main` (PR #12) and deployed to the Cloudflare
 Worker `doomplay` on 2026-12-26 via `../scripts/deploy_doomplay.py`
-(wrangler dry-run gated; versions `850064a2…`, `24b8e838…`, then v3 modal `ed160585…` current (entry chunk renamed to `1kh4iistgevf_-u3.js` to bust returning-visitor caches; SW v3)).
+(wrangler dry-run gated; versions `850064a2…`, `24b8e838…`, then v3 modal `ed160585…` current (entry chunk renamed to `1kh4iistgevf_-u4.js` to bust returning-visitor caches; SW v3)).
 Live verification passed: `/doomplay-update-modal.js` 200 with the update
 link + title, entry chunk contains the loader, `sw.js` is v2, homepage 200;
 post-deploy settings still show 17 bindings incl. all 5 `secret_text` names.
