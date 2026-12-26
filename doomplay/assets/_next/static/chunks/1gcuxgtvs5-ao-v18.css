@@ -100,3 +100,13 @@ header .support{min-width:44px;min-height:44px}
   header .outline{height:38px;min-height:38px;padding:0 8px;font-size:12px;gap:4px}
 }
 
+/* v18: more cloak-green components; gold reserved for primary CTAs */
+:root{--green:#3cb179}
+.outline{color:#7ddba8;background:rgba(47,157,99,.12);border:1px solid rgba(60,177,121,.55)}
+.outline:hover{box-shadow:0 8px 22px rgba(47,157,99,.20)}
+.movie b{color:#46c07e}
+.meta svg{color:#46c07e}
+.runtime-banner.unknown{color:#a7e8c5;border-color:rgba(60,177,121,.5)}
+.bigPlay{color:#06231a}
+header .brand-link:hover{filter:drop-shadow(0 0 10px rgba(60,177,121,.35))}
+
