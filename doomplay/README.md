@@ -39,7 +39,7 @@ workflow; runner runs 51837117058, 51837227831, 51837333749):
 
 | Path | What |
 |---|---|
-| `assets/` | 32 files, 5,289,648 bytes, mirroring the URL tree (`_next/static/chunks/`: 16 JS + 2 CSS incl. lazy chunks `02eye…`, `24xs…`, `3e_7…`; `_next/static/media/`: 3 Vazirmatn woff2 + `index.…js` + `ort.min.…mjs`; `/frames/*.jpg`, `/hero-doom.jpg`, `/sw.js`, `/robots.txt`, `/subtitles/Avengers.Doomsday.2026.fa.{srt,vtt}`) |
+| `assets/` | 32 files, 5,292,579 bytes, mirroring the URL tree (`_next/static/chunks/`: 16 JS + 2 CSS incl. lazy chunks `02eye…`, `24xs…`, `3e_7…`; `_next/static/media/`: 3 Vazirmatn woff2 + `index.…js` + `ort.min.…mjs`; `/frames/*.jpg`, `/hero-doom.jpg`, `/sw.js`, `/robots.txt`, `/subtitles/Avengers.Doomsday.2026.fa.{srt,vtt}`) |
 | `site-pages/index.html` | Snapshot of the only page route (`/`; `#home`/`#rooms` anchors) |
 | `ASSETS_MANIFEST.json` | Per-file URL, size, sha256 prefix, content-type |
 
@@ -50,14 +50,14 @@ HTML/JS/CSS resolves to a saved file (0 missing).
 was deleted on purpose: the player streams two HEVC MP4 parts hosted on the GitHub Release
 `movie-hevc-v1` (x265 fast CRF19 from the user MKV, AAC copied; parts
 1,142,237,955 + 1,104,780,763 bytes) sequentially — part1 ends, part2
-starts automatically with the shifted subtitle (994+631 cues). Full playback for free viewers lives on the GitHub Pages site (`../docs/`, mirrored at repo-root `index.html` because the Pages source on GitHub is `main:/` — https://llematl.github.io/Doom/) — same sequential HEVC player (parts straight from the Release) with a pre-play notice to turn VPN off; the Cloudflare free-watch CTA redirects there (with `?start=` resume), the 15-minute preview also redirects there (`?preview=1`, since v12) while paid room playback remains in the Cloudflare player. The Pages player mirrors the Cloudflare player UI (same controls + Audio Lab with EQ/presets/meters, WebAudio when the release assets are CORS-readable) and has no preview/tickets explanatory paragraph. No modal script, loader, or SW injection remains;
+starts automatically with the shifted subtitle (994+631 cues). Full playback for free viewers lives on the GitHub Pages site (`../docs/`, mirrored at repo-root `index.html` because the Pages source on GitHub is `main:/` — https://llematl.github.io/Doom/) — same sequential HEVC player (parts straight from the Release) with a pre-play notice to turn VPN off; the Cloudflare free-watch CTA redirects there (with `?start=` resume), the 15-minute preview also redirects there (`?preview=1`, since v12) while multi-person paid room playback remains in the Cloudflare player and single-person ticket rooms redirect to the same Pages player (since v14). The Pages player mirrors the Cloudflare player UI (same controls + Audio Lab with EQ/presets/meters, WebAudio when the release assets are CORS-readable) and has no preview/tickets explanatory paragraph. No modal script, loader, or SW injection remains;
 entry chunk renamed `-u5` -> `-u6.js` (v6) -> `-u7.js` and SW bumped
 to v7 to bust returning-visitor caches.
 **Deployed live:** merged to `main` (PR #12) and deployed to the Cloudflare
 Worker `doomplay` on 2026-12-26 via `../scripts/deploy_doomplay.py`
 (wrangler dry-run gated; versions `850064a2…`, `24b8e838…`, v3 `ed160585…`,
 v4 minimal modal `24c46be6…`, v5 MKV player `0fffd6e4…`, v6 modal-removed
-`74003b82…`, then ticket fix `17fe6e60…`, then HEVC two-part player `72e3b167…`, then GitHub Pages full player + CF redirect `cf89ad05…`, then favicon/CORS-probe fixes (Chromium debug #43), then v9 CTA placement fix (preview link below the CTA row, centered; texts unchanged), then v10 preview-15min cap + sound guard + Pages preview mode/bottom-bar fix, then v11 audio-lab reset/persistence improvements, then v12 preview (15-min) also plays in the GitHub Pages player, then v13 sample gallery replaced with the 4 MarvelVerse sample photos (comparison image removed, exactly 4 frames shown) current).
+`74003b82…`, then ticket fix `17fe6e60…`, then HEVC two-part player `72e3b167…`, then GitHub Pages full player + CF redirect `cf89ad05…`, then favicon/CORS-probe fixes (Chromium debug #43), then v9 CTA placement fix (preview link below the CTA row, centered; texts unchanged), then v10 preview-15min cap + sound guard + Pages preview mode/bottom-bar fix, then v11 audio-lab reset/persistence improvements, then v12 preview (15-min) also plays in the GitHub Pages player, then v13 sample gallery replaced with the 4 MarvelVerse sample photos (comparison image removed, exactly 4 frames shown), then v14 Polaris/MarvelVerse sample card + VPN badges on ticket cards + single-room playback on GitHub Pages + 2-minute ticket auto-approve with admin notification current).
 Live verification passed: `/doomplay-update-modal.js` returns 404, entry chunk
 contains no loader, `sw.js` is v8 with no modal injection, homepage 200,
 player chunk contains the HEVC part1 (movie-hevc-v1) source + part1 VTT track,

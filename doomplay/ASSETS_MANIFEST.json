@@ -1,9 +1,9 @@
 {
   "site": "https://doomplay.altiora-ir.workers.dev/",
-  "fetched_at": "2026-12-26T17:52:00.476344+00:00",
+  "fetched_at": "2026-12-26T18:02:10.676663+00:00",
   "asset_count": 32,
   "page_count": 1,
-  "asset_bytes": 5289648,
+  "asset_bytes": 5292579,
   "by_extension": {
     ".css": 2,
     ".ico": 1,
@@ -59,8 +59,8 @@
       "content_type": "text/css"
     },
     {
-      "url": "/_next/static/chunks/1kh4iistgevf_-u13.js",
-      "path": "/_next/static/chunks/1kh4iistgevf_-u13.js",
+      "url": "/_next/static/chunks/1kh4iistgevf_-u14.js",
+      "path": "/_next/static/chunks/1kh4iistgevf_-u14.js",
       "size": 229322,
       "sha256": "4327db96f2fbb407",
       "content_type": "text/javascript"
@@ -80,17 +80,17 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/3-589jlx6ph24-u13.js",
-      "path": "/_next/static/chunks/3-589jlx6ph24-u13.js",
-      "size": 30968,
-      "sha256": "0a9209b965423162",
+      "url": "/_next/static/chunks/3-589jlx6ph24-u14.js",
+      "path": "/_next/static/chunks/3-589jlx6ph24-u14.js",
+      "size": 33746,
+      "sha256": "5394ae5a2741867f",
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/3dpdgfvfmo3-1-u11.js",
-      "path": "/_next/static/chunks/3dpdgfvfmo3-1-u11.js",
-      "size": 128176,
-      "sha256": "cf4b742f413fe171",
+      "url": "/_next/static/chunks/3dpdgfvfmo3-1-u14.js",
+      "path": "/_next/static/chunks/3dpdgfvfmo3-1-u14.js",
+      "size": 128329,
+      "sha256": "fa659b05cc7880d6",
       "content_type": "text/javascript"
     },
     {
@@ -104,7 +104,7 @@
       "url": "/_next/static/chunks/3jd_rdb2ry006.js",
       "path": "/_next/static/chunks/3jd_rdb2ry006.js",
       "size": 21187,
-      "sha256": "a2ac10d53a205b36",
+      "sha256": "fe52e1bdf8f9b6b0",
       "content_type": "text/javascript"
     },
     {
@@ -237,7 +237,7 @@
       "url": "/sw.js",
       "path": "/sw.js",
       "size": 3432,
-      "sha256": "4adf253907c4a9a4",
+      "sha256": "ecd06b814859e3e3",
       "content_type": "text/javascript"
     }
   ],
@@ -245,12 +245,12 @@
     {
       "url": "/",
       "path": "doomplay/site-pages/index.html",
-      "size": 37147,
-      "sha256": "94a00f9a3d4bef5b"
+      "size": 39663,
+      "sha256": "aa04c2c9a0f1f27f"
     }
   ],
-  "update_modal": "removed in v6; v7 is SW/entry-chunk cache-bust for the HEVC two-part player (no modal code); v8 is favicon/CORS-probe fix (Chromium debug #43). v9 is CTA placement only: preview link moved out of the primary button to its own centered row below the CTA row (flexBasis 100%), SW v9, entry/landing chunks renamed -u9. v10: CF preview capped at 900s (duration display/seek/±10/end overlay), cross-origin WebAudio guard so GitHub-release audio is not silenced, HEAD probe removed; SW v10, player/entry chunks renamed -u10. v11: Audio Lab reset truly restores defaults incl. volume=100 (CF) and Pages lab gains reset button + EQ persistence + aligned presets; SW v11, player/entry chunks renamed -u11. v12: 15-min preview CTA on CF now redirects to GitHub Pages player (?preview=1, resume capped 899) — both preview and full film play in the Pages player; CF player remains for paid rooms. SW v12, landing/entry chunks renamed -u12. v13: sample-frame gallery replaced with the 4 MarvelVerse sample photos (frame-1..4.jpg, 4096x1552), comparison image removed so exactly 4 frames are shown; SW v13, landing/entry chunks renamed -u13.",
-  "modal_version": 13,
+  "update_modal": "removed in v6; v7 is SW/entry-chunk cache-bust for the HEVC two-part player (no modal code); v8 is favicon/CORS-probe fix (Chromium debug #43). v9 is CTA placement only: preview link moved out of the primary button to its own centered row below the CTA row (flexBasis 100%), SW v9, entry/landing chunks renamed -u9. v10: CF preview capped at 900s (duration display/seek/±10/end overlay), cross-origin WebAudio guard so GitHub-release audio is not silenced, HEAD probe removed; SW v10, player/entry chunks renamed -u10. v11: Audio Lab reset truly restores defaults incl. volume=100 (CF) and Pages lab gains reset button + EQ persistence + aligned presets; SW v11, player/entry chunks renamed -u11. v12: 15-min preview CTA on CF now redirects to GitHub Pages player (?preview=1, resume capped 899) — both preview and full film play in the Pages player; CF player remains for paid rooms. SW v12, landing/entry chunks renamed -u12. v13: sample-frame gallery replaced with the 4 MarvelVerse sample photos (frame-1..4.jpg, 4096x1552), comparison image removed so exactly 4 frames are shown; SW v13, landing/entry chunks renamed -u13. v14: sample card rewritten (Polaris/MarvelVerse text, gradient CSS), ticket cards show VPN badges (single without VPN, 2/4-person with VPN), affiliate card restyled, single-person ticket room redirects to the GitHub Pages player (landing join + player poll redirect), ticket auto-approval delay set to 2 minutes with admin Telegram notification (manual approve/reject unchanged), deploy preserves cron triggers; SW v14, landing/entry/player chunks renamed -u14.",
+  "modal_version": 14,
   "movie_source": {
     "part1": "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part1.mp4",
     "part2": "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part2.mp4",

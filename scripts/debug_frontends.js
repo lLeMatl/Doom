@@ -111,6 +111,13 @@ async function main() {
       !!framesInfo && Array.isArray(framesInfo.links) && framesInfo.links.length === 4 && framesInfo.links.every((h, i) => h === `/frames/frame-${i + 1}.jpg`) && framesInfo.imgs.length === 4 && [1, 2, 3, 4].every(n => framesInfo.probe[n] === 200) && framesInfo.cmp === 404,
       JSON.stringify(framesInfo).slice(0, 260));
 
+    // Ticket-card VPN badges (v14): single without VPN, 2/4-person with VPN
+    const badges = await page.evaluate(() => [...document.querySelectorAll('.plan')].map(p => (p.innerText || '').replace(/\s+/g, ' '))).catch(() => []);
+    log(`[CF] ticket card badges: ${JSON.stringify(badges).slice(0, 400)}`);
+    check('CF', 'ticket cards show VPN badges (single without / 2+4 with)',
+      badges.length === 3 && badges[0].includes('بدون فیلترشکن') && badges[1].includes('با فیلترشکن') && badges[2].includes('با فیلترشکن'),
+      JSON.stringify(badges).slice(0, 260));
+
     // Interaction 1: free-watch CTA -> redirect to GitHub Pages
     const clickedFree = await clickByText(page, 'تماشای رایگان').catch(() => false);
     log(`[CF] click «تماشای رایگان»: ${clickedFree}`);
@@ -125,12 +132,20 @@ async function main() {
     // Live-served CF player chunk (paid rooms) still carries 15-min cap / sound guard / audio reset
     const chunkHit = await page.evaluate(async () => {
       try {
-        const tx = await (await fetch('/_next/static/chunks/3dpdgfvfmo3-1-u11.js')).text();
-        return { cap: tx.includes('Z(!i?900:'), end: tx.includes('!i&&b>=900'), guard: tx.includes('new URL(cs).origin'), reset: tx.includes('(Z=aw(null)),_=!1') };
+        const tx = await (await fetch('/_next/static/chunks/3dpdgfvfmo3-1-u14.js')).text();
+        return { cap: tx.includes('Z(!i?900:'), end: tx.includes('!i&&b>=900'), guard: tx.includes('new URL(cs).origin'), reset: tx.includes('(Z=aw(null)),_=!1'), single: tx.includes('1==d.size') && tx.includes('llematl.github.io/Doom/') };
       } catch (e) { return { err: String(e).slice(0, 120) }; }
     }).catch(e => ({ err: String(e).slice(0, 120) }));
     log(`[CF] live player chunk needles: ${JSON.stringify(chunkHit)}`);
-    check('CF', 'live player chunk has preview cap/sound guard/audio reset', !!(chunkHit && chunkHit.cap && chunkHit.end && chunkHit.guard && chunkHit.reset), JSON.stringify(chunkHit).slice(0, 200));
+    check('CF', 'live player chunk has preview cap/sound guard/audio reset', !!(chunkHit && chunkHit.cap && chunkHit.end && chunkHit.guard && chunkHit.reset && chunkHit.single), JSON.stringify(chunkHit).slice(0, 200));
+    const landHit = await page.evaluate(async () => {
+      try {
+        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u14.js')).text();
+        return { polaris: tx.includes('تیم پولاریس با همکاری'), noVpn: tx.includes('بدون فیلترشکن'), withVpn: tx.includes('با فیلترشکن'), single: tx.includes('szr?.size') };
+      } catch (e) { return { err: String(e).slice(0, 120) }; }
+    }).catch(e => ({ err: String(e).slice(0, 120) }));
+    log(`[CF] live landing chunk needles: ${JSON.stringify(landHit)}`);
+    check('CF', 'live landing chunk has Polaris card, VPN badges, single-room Pages redirect', !!(landHit && landHit.polaris && landHit.noVpn && landHit.withVpn && landHit.single), JSON.stringify(landHit).slice(0, 200));
     const clickedPrev = await clickByText(page, 'پیش‌نمایش ۱۵ دقیقه‌ای').catch(() => false);
     log(`[CF] click preview («پیش‌نمایش ۱۵ دقیقه‌ای»): ${clickedPrev}`);
     await sleep(3500);
