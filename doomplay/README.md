@@ -52,17 +52,17 @@ was deleted on purpose: the player now streams the user-provided MKV directly
 do not) with the MKV's embedded subtitle extracted to
 `/subtitles/Avengers.Doomsday.2026.fa.vtt` (1625 cues, exact sync) as the
 auto-showing track. No modal script, loader, or SW injection remains;
-entry chunk renamed `-u5` -> `-u6.js` and SW bumped to v6 to bust
-returning-visitor caches.
+entry chunk renamed `-u5` -> `-u6.js` (v6) -> `-u7.js` and SW bumped
+to v7 to bust returning-visitor caches.
 **Deployed live:** merged to `main` (PR #12) and deployed to the Cloudflare
 Worker `doomplay` on 2026-12-26 via `../scripts/deploy_doomplay.py`
 (wrangler dry-run gated; versions `850064a2…`, `24b8e838…`, v3 `ed160585…`,
 v4 minimal modal `24c46be6…`, v5 MKV player `0fffd6e4…`, v6 modal-removed
-`74003b82…`, then ticket fix `17fe6e60…` current).
+`74003b82…`, then ticket fix `17fe6e60…`, then HEVC two-part player `72e3b167…` current).
 Live verification passed: `/doomplay-update-modal.js` returns 404, entry chunk
 contains no loader, `sw.js` is v6 with no modal injection, homepage 200,
-player chunk contains the MKV source + VTT track, live VTT 200, headless-Chrome
-MKV playback OK (duration 8483.14);
+player chunk contains the HEVC part1 (movie-hevc-v1) source + part1 VTT track,
+live part1 VTT 200, HEVC part1 Range 206 + ffprobe codec=hevc 1920x1080;
 post-deploy settings still show 17 bindings incl. all 5 `secret_text` names.
 Ticket fix (2026-12-26): promo reissue and /history no longer resend expired
 (`expires` passed) ticket codes; an expired MV promo ticket now triggers a
