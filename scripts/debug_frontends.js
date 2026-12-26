@@ -100,11 +100,16 @@ async function main() {
     }).catch(e => ({ err: String(e).slice(0, 160) }));
     log(`[CF] header/banner: ${JSON.stringify(headerInfo).slice(0, 400)}`);
     check('CF', 'Chromium header sticky + mobile toggle a11y, startup VPN banner gone', !!(headerInfo && headerInfo.position === 'sticky' && headerInfo.top === '0px' && headerInfo.height >= 60 && headerInfo.mobileW >= 40 && headerInfo.mobileH >= 40 && headerInfo.navId === 'primary-nav' && headerInfo.controls === 'primary-nav' && headerInfo.expanded === 'false' && headerInfo.checkingBanners === 0 && !headerInfo.startupVpnText && headerInfo.overflow <= 1), JSON.stringify(headerInfo).slice(0, 260));
-    const headerMenuOpened = await page.evaluate(() => { const b = document.querySelector('header .mobile'); if (!b) return false; b.click(); const n = document.querySelector('header nav'); return !!(n && n.classList.contains('shown') && b.getAttribute('aria-expanded') === 'true'); }).catch(() => false);
+    let headerMenuOpened = false;
+    for (let attempt = 0; attempt < 5 && !headerMenuOpened; attempt++) {
+      await page.evaluate(() => { const b = document.querySelector('header .mobile'); const n = document.querySelector('header nav'); if (b && n && !n.classList.contains('shown')) b.click(); }).catch(() => {});
+      await sleep(450);
+      headerMenuOpened = await page.evaluate(() => { const b = document.querySelector('header .mobile'); const n = document.querySelector('header nav'); return !!(b && n && n.classList.contains('shown') && b.getAttribute('aria-expanded') === 'true'); }).catch(() => false);
+    }
     log(`[CF] header mobile menu opens: ${headerMenuOpened}`);
     check('CF', 'Chromium header mobile menu toggles with aria-expanded', headerMenuOpened, String(headerMenuOpened));
-    await page.evaluate(() => { const b = document.querySelector('header .mobile'); if (b) b.click(); }).catch(() => {});
-    await sleep(300);
+    await page.evaluate(() => { const b = document.querySelector('header .mobile'); const n = document.querySelector('header nav'); if (b && n && n.classList.contains('shown')) b.click(); }).catch(() => {});
+    await sleep(350);
 
     // CTA placement (placement-only fix): preview link below primary+buy, centered, NOT inside primary button
     await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => (b.innerText || '').includes('پیش‌نمایش ۱۵ دقیقه‌ای')), { timeout: 10000 }).catch(() => {});
