@@ -174,11 +174,29 @@ async function main() {
       if (!open) return false;
       const rect = n.getBoundingClientRect();
       const itemsOK = [...n.querySelectorAll(':scope > *')].every(e => e.getBoundingClientRect().height >= 44);
+      const sup = n.querySelector('.support');
+      const supOK = !!sup && sup.getBoundingClientRect().height >= 44 && (sup.innerText || '').includes('پشتیبانی');
       const inside = rect.left >= 8 && rect.right <= window.innerWidth - 8 && rect.width >= 200 && rect.width <= 360;
       btn.click();
-      return !!(open && itemsOK && inside);
+      return !!(open && itemsOK && inside && supOK);
     }).catch(() => false);
-    check('CF', 'Chromium mobile menu panel fits viewport with 44px+ items', panelOK === true);
+    check('CF', 'Chromium mobile menu panel fits viewport, 44px+ items, contains پشتیبانی item', panelOK === true);
+    const cornerFails = [];
+    for (const w of [1024, 768, 412, 360]) {
+      await page.setViewport({ width: w, height: 900 });
+      await sleep(120);
+      const cm = await page.evaluate(() => {
+        const q = (s) => document.querySelector(s);
+        const burger = q('header .mobile'), brand = q('header .brand-link'), actions = q('header .actions');
+        const br = burger.getBoundingClientRect(), bd = brand.getBoundingClientRect(), ac = actions.getBoundingClientRect();
+        return { vw: window.innerWidth, burgerGap: Math.round(window.innerWidth - br.right), actionsGap: Math.round(ac.left), centerErr: Math.round(Math.abs((bd.left + bd.right) / 2 - window.innerWidth / 2)) };
+      }).catch(e => ({ err: String(e).slice(0, 100) }));
+      if (!cm || cm.err || cm.burgerGap > 0.05 * w + 20 || cm.actionsGap > 0.05 * w + 20 || cm.centerErr > 4) cornerFails.push(w + ':' + JSON.stringify(cm).slice(0, 140));
+      else log(`[CF] corners w=${w} burgerGap=${cm.burgerGap} actionsGap=${cm.actionsGap} centerErr=${cm.centerErr}`);
+    }
+    await page.setViewport({ width: 412, height: 915, isMobile: true, hasTouch: true });
+    await sleep(200);
+    check('CF', 'Chromium header corners+center (burger right corner, brand centered, ورود با بلیت left corner)', cornerFails.length === 0, cornerFails.join(' | ').slice(0, 240));
 
     // CTA placement (placement-only fix): preview link below primary+buy, centered, NOT inside primary button
     await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => (b.innerText || '').includes('پیش‌نمایش ۱۵ دقیقه‌ای')), { timeout: 10000 }).catch(() => {});
@@ -243,7 +261,7 @@ async function main() {
     check('CF', 'live player chunk has preview cap/sound guard/audio reset', !!(chunkHit && chunkHit.cap && chunkHit.end && chunkHit.guard && chunkHit.reset && chunkHit.single), JSON.stringify(chunkHit).slice(0, 200));
     const landHit = await page.evaluate(async () => {
       try {
-        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u17.js')).text();
+        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u18.js')).text();
         return { polaris: tx.includes('تیم پولاریس با همکاری'), noVpn: tx.includes('بدون فیلترشکن'), withVpn: tx.includes('با فیلترشکن'), single: tx.includes('szr?.size'), bannerGone: !tx.includes('برای اتصال به سرویس، فیلترشکن را روشن کنید.'), headerA11y: tx.includes('aria-controls') && tx.includes('primary-nav') && tx.includes('brand-link') };
       } catch (e) { return { err: String(e).slice(0, 120) }; }
     }).catch(e => ({ err: String(e).slice(0, 120) }));

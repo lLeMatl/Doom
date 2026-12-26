@@ -1,9 +1,9 @@
 {
   "site": "https://doomplay.altiora-ir.workers.dev/",
-  "fetched_at": "2026-12-26T18:30:43.952680+00:00",
+  "fetched_at": "2026-12-26T18:34:50.943528+00:00",
   "asset_count": 34,
   "page_count": 1,
-  "asset_bytes": 5629826,
+  "asset_bytes": 5630557,
   "by_extension": {
     ".css": 2,
     ".ico": 1,
@@ -52,10 +52,10 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/1gcuxgtvs5-ao-v18.css",
-      "path": "/_next/static/chunks/1gcuxgtvs5-ao-v18.css",
-      "size": 108411,
-      "sha256": "5073c57eebceae83",
+      "url": "/_next/static/chunks/1gcuxgtvs5-ao-v19.css",
+      "path": "/_next/static/chunks/1gcuxgtvs5-ao-v19.css",
+      "size": 109142,
+      "sha256": "f04efa4869c08885",
       "content_type": "application/octet-stream"
     },
     {
@@ -80,10 +80,10 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/3-589jlx6ph24-u17.js",
-      "path": "/_next/static/chunks/3-589jlx6ph24-u17.js",
+      "url": "/_next/static/chunks/3-589jlx6ph24-u18.js",
+      "path": "/_next/static/chunks/3-589jlx6ph24-u18.js",
       "size": 33833,
-      "sha256": "83447c578f20e790",
+      "sha256": "69405b61263d2f7f",
       "content_type": "application/octet-stream"
     },
     {
@@ -251,7 +251,7 @@
       "url": "/sw.js",
       "path": "/sw.js",
       "size": 3480,
-      "sha256": "bfb61aa7ce266f03",
+      "sha256": "21472c28ac29146d",
       "content_type": "text/javascript"
     }
   ],
@@ -260,11 +260,11 @@
       "url": "/",
       "path": "doomplay/site-pages/index.html",
       "size": 39684,
-      "sha256": "752ca94cd681ded0"
+      "sha256": "fdd4fb7758bfb964"
     }
   ],
-  "update_modal": "removed in v6; v7 is SW/entry-chunk cache-bust for the HEVC two-part player (no modal code); v8 is favicon/CORS-probe fix (Chromium debug #43). v9 is CTA placement only: preview link moved out of the primary button to its own centered row below the CTA row (flexBasis 100%), SW v9, entry/landing chunks renamed -u9. v10: CF preview capped at 900s (duration display/seek/±10/end overlay), cross-origin WebAudio guard so GitHub-release audio is not silenced, HEAD probe removed; SW v10, player/entry chunks renamed -u10. v11: Audio Lab reset truly restores defaults incl. volume=100 (CF) and Pages lab gains reset button + EQ persistence + aligned presets; SW v11, player/entry chunks renamed -u11. v12: 15-min preview CTA on CF now redirects to GitHub Pages player (?preview=1, resume capped 899) — both preview and full film play in the Pages player; CF player remains for paid rooms. SW v12, landing/entry chunks renamed -u12. v13: sample-frame gallery replaced with the 4 MarvelVerse sample photos (frame-1..4.jpg, 4096x1552), comparison image removed so exactly 4 frames are shown; SW v13, landing/entry chunks renamed -u13. v14: sample card rewritten (Polaris/MarvelVerse text, gradient CSS), ticket cards show VPN badges (single without VPN, 2/4-person with VPN), affiliate card restyled, single-person ticket room redirects to the GitHub Pages player (landing join + player poll redirect), ticket auto-approval delay set to 2 minutes with admin Telegram notification (manual approve/reject unchanged), deploy preserves cron triggers; SW v14, landing/entry/player chunks renamed -u14. v15: startup VPN banner text removed (banner only on unknown status), header polished for Chromium (sticky glass header, brand link, focus states, accessible mobile nav toggle, scroll padding), Telegram bot requires @lPolarisHQl channel membership before /start and buy actions (inline URL + continue buttons, deep-link/promo/referral payload preserved, admins unaffected); SW v15, landing chunk renamed -u15, CSS renamed -v15. v16: top hero image replaced with the warm tapestry crop (736x460, native crop resolution, metadata stripped, optimized JPEG ~168KB), poster centered at 50%/50%; site palette warmed to gold/deep-green (CSS vars, primary/outline buttons, header, payment dialogs, plan accents, sample/affiliate gradients, ticket art tones); SW v16, landing chunk renamed -u16, CSS renamed -v16, old hero kept for the player poster. v17: header made fully responsive — burger menu up to 1100px (desktop nav no longer squeezes at 901-1150px), dropdown panel properly sized (min(340px, viewport-32px)) under the burger at the inline-start edge with 48px items, small-phone bar fitted for 320px (brand/support/outline compact but >=38px targets, support icon-button kept instead of disappearing, :root --head 72px/64px with matching scroll-padding). Hero image replaced with the user-specified crop (736x600, bottom frame of the artwork: Doom cloak large center, planet top, torches both sides) as hero-doom-v17.jpg (163KB, q92), poster stays centered 50%/50%; CSS renamed -v17, SW v17. v18: more cloak-green components per feedback — main accent var --green becomes cloak green #3cb179 (brand PLAY, active nav, focus rings, spinner, meta icons, unknown-status banner), outline/support buttons green, sample/affiliate card gradients greened (green-first accent bars + green-tinted backgrounds, ticket tones unchanged), and both players' controls switched from gold to green (#3cb179/#2f9d63); gold retained only for primary CTA buttons and the gold ticket. CSS renamed -v18, landing chunk renamed -u17, SW v18.",
-  "modal_version": 18,
+  "update_modal": "removed in v6; v7 is SW/entry-chunk cache-bust for the HEVC two-part player (no modal code); v8 is favicon/CORS-probe fix (Chromium debug #43). v9 is CTA placement only: preview link moved out of the primary button to its own centered row below the CTA row (flexBasis 100%), SW v9, entry/landing chunks renamed -u9. v10: CF preview capped at 900s (duration display/seek/±10/end overlay), cross-origin WebAudio guard so GitHub-release audio is not silenced, HEAD probe removed; SW v10, player/entry chunks renamed -u10. v11: Audio Lab reset truly restores defaults incl. volume=100 (CF) and Pages lab gains reset button + EQ persistence + aligned presets; SW v11, player/entry chunks renamed -u11. v12: 15-min preview CTA on CF now redirects to GitHub Pages player (?preview=1, resume capped 899) — both preview and full film play in the Pages player; CF player remains for paid rooms. SW v12, landing/entry chunks renamed -u12. v13: sample-frame gallery replaced with the 4 MarvelVerse sample photos (frame-1..4.jpg, 4096x1552), comparison image removed so exactly 4 frames are shown; SW v13, landing/entry chunks renamed -u13. v14: sample card rewritten (Polaris/MarvelVerse text, gradient CSS), ticket cards show VPN badges (single without VPN, 2/4-person with VPN), affiliate card restyled, single-person ticket room redirects to the GitHub Pages player (landing join + player poll redirect), ticket auto-approval delay set to 2 minutes with admin Telegram notification (manual approve/reject unchanged), deploy preserves cron triggers; SW v14, landing/entry/player chunks renamed -u14. v15: startup VPN banner text removed (banner only on unknown status), header polished for Chromium (sticky glass header, brand link, focus states, accessible mobile nav toggle, scroll padding), Telegram bot requires @lPolarisHQl channel membership before /start and buy actions (inline URL + continue buttons, deep-link/promo/referral payload preserved, admins unaffected); SW v15, landing chunk renamed -u15, CSS renamed -v15. v16: top hero image replaced with the warm tapestry crop (736x460, native crop resolution, metadata stripped, optimized JPEG ~168KB), poster centered at 50%/50%; site palette warmed to gold/deep-green (CSS vars, primary/outline buttons, header, payment dialogs, plan accents, sample/affiliate gradients, ticket art tones); SW v16, landing chunk renamed -u16, CSS renamed -v16, old hero kept for the player poster. v17: header made fully responsive — burger menu up to 1100px (desktop nav no longer squeezes at 901-1150px), dropdown panel properly sized (min(340px, viewport-32px)) under the burger at the inline-start edge with 48px items, small-phone bar fitted for 320px (brand/support/outline compact but >=38px targets, support icon-button kept instead of disappearing, :root --head 72px/64px with matching scroll-padding). Hero image replaced with the user-specified crop (736x600, bottom frame of the artwork: Doom cloak large center, planet top, torches both sides) as hero-doom-v17.jpg (163KB, q92), poster stays centered 50%/50%; CSS renamed -v17, SW v17. v18: more cloak-green components per feedback — main accent var --green becomes cloak green #3cb179 (brand PLAY, active nav, focus rings, spinner, meta icons, unknown-status banner), outline/support buttons green, sample/affiliate card gradients greened (green-first accent bars + green-tinted backgrounds, ticket tones unchanged), and both players' controls switched from gold to green (#3cb179/#2f9d63); gold retained only for primary CTA buttons and the gold ticket. CSS renamed -v18, landing chunk renamed -u17, SW v18. v19: header layout per feedback — in burger mode (<=1100px) the bar is a 3-zone grid: hamburger at the inline-start (right) corner, brand centered between zones, ورود با بلیت button at the inline-end (left) corner; the support button was removed from the header actions and moved into the nav (visible only inside the hamburger dropdown as a 48px پشتیبانی row; hidden on desktop). CSS renamed -v19, landing chunk renamed -u18, SW v19.",
+  "modal_version": 19,
   "movie_source": {
     "part1": "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part1.mp4",
     "part2": "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part2.mp4",
