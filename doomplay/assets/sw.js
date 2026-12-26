@@ -1,4 +1,4 @@
-const CACHE_NAME = "doomplay-public-shell-v12";
+const CACHE_NAME = "doomplay-public-shell-v13";
 const SHELL_URL = new URL("/", self.location.origin).href;
 const PUBLIC_ASSET = /^\/_next\/static\/.+\.(?:js|css|woff2)$/i;
 const PUBLIC_IMAGES = new Set([
@@ -7,7 +7,6 @@ const PUBLIC_IMAGES = new Set([
   "/frames/frame-2.jpg",
   "/frames/frame-3.jpg",
   "/frames/frame-4.jpg",
-  "/frames/quality-compare.jpg",
 ]);
 
 function isPublicAsset(url) {

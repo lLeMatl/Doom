@@ -250,16 +250,27 @@ def main():
         checks.append(ok)
         return ok
     check_absent("modal file removed (404)", urllib.parse.urljoin(base, "doomplay-update-modal.js"))
-    check("sw cache v12", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v12")
+    check("sw cache v13", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v13")
     check_absent("sw has no modal injection", urllib.parse.urljoin(base, "sw.js"), b"doomplay-update-modal", want_status=200)
-    check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u12.js"), b"doomplay-update-modal", want_status=200)
+    check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u13.js"), b"doomplay-update-modal", want_status=200)
     check("homepage", base, b"1kh4iistgevf_")
-    check("pages redirect in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u12.js"),
+    check("pages redirect in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u13.js"),
           b"llematl.github.io/Doom/")
-    check("cta preview placement in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u12.js"),
+    check("cta preview placement in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u13.js"),
           b'flexBasis:"100%"')
-    check("preview redirect to Pages player in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u12.js"),
+    check("preview redirect to Pages player in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u13.js"),
           b"?preview=1")
+    check_absent("landing chunk has no comparison image", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u13.js"),
+          b"quality-compare", want_status=200)
+    for _fi in (1, 2, 3, 4):
+        _local = REPO / "doomplay" / "assets" / "frames" / f"frame-{_fi}.jpg"
+        _want = hashlib.sha256(_local.read_bytes()).hexdigest() if _local.exists() else ""
+        _stx, _body = fetch_live(urllib.parse.urljoin(base, f"frames/frame-{_fi}.jpg"))
+        _got = hashlib.sha256(_body).hexdigest() if _body else ""
+        _ok = (_stx == 200 and bool(_want) and _got == _want)
+        log(f"verify sample frame {_fi} is new MarvelVerse photo: status={_stx} bytes={len(_body)} sha256match={bool(_want) and _got == _want} -> {'PASS' if _ok else 'FAIL'}")
+        checks.append(_ok)
+    check_absent("comparison image removed (404)", urllib.parse.urljoin(base, "frames/quality-compare.jpg"))
     check("player chunk hevc part1 source", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u11.js"),
           b"movie-hevc-v1")
     check("player chunk subtitle track", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u11.js"),

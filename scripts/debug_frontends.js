@@ -92,6 +92,25 @@ async function main() {
     const ctaOk = !!(cta && cta.primary && cta.preview && cta.buy && !cta.previewInsidePrimary && !(cta.primary.text || '').includes('پیش‌نمایش') && cta.preview.y >= Math.max(cta.primary.bottom, cta.buy.bottom) - 2 && cta.cta && Math.abs(cta.preview.cx - cta.cta.cx) <= 60);
     check('CF', 'CTA placement: preview below buttons, centered, outside primary', ctaOk, JSON.stringify(cta).slice(0, 260));
 
+    // Sample-frame gallery (v13): exactly the 4 new MarvelVerse sample photos, comparison image gone
+    await page.evaluate(() => { const el = document.querySelector('a[href="/frames/frame-1.jpg"]'); if (el) el.scrollIntoView(); }).catch(() => {});
+    await sleep(1500);
+    const framesInfo = await page.evaluate(() => ({
+      links: [...document.querySelectorAll('a[href^="/frames/"]')].map(a => a.getAttribute('href')),
+      imgs: [...document.querySelectorAll('img')].filter(im => (im.getAttribute('src') || '').includes('/frames/')).map(im => im.getAttribute('src')),
+    })).catch(e => ({ err: String(e).slice(0, 160) }));
+    // Probe HTTP statuses from Node (not the page) so the intentional 404 for the
+    // removed comparison image does not pollute the page console-error check.
+    if (framesInfo && !framesInfo.err) {
+      framesInfo.probe = {};
+      for (const n of [1, 2, 3, 4]) { try { framesInfo.probe[n] = (await fetch(`https://doomplay.altiora-ir.workers.dev/frames/frame-${n}.jpg`)).status; } catch (e) { framesInfo.probe[n] = 'ERR'; } }
+      try { framesInfo.cmp = (await fetch('https://doomplay.altiora-ir.workers.dev/frames/quality-compare.jpg')).status; } catch (e) { framesInfo.cmp = 'ERR'; }
+    }
+    log(`[CF] sample frames: ${JSON.stringify(framesInfo).slice(0, 400)}`);
+    check('CF', 'sample gallery = exactly 4 new frames, comparison image gone (404)',
+      !!framesInfo && Array.isArray(framesInfo.links) && framesInfo.links.length === 4 && framesInfo.links.every((h, i) => h === `/frames/frame-${i + 1}.jpg`) && framesInfo.imgs.length === 4 && [1, 2, 3, 4].every(n => framesInfo.probe[n] === 200) && framesInfo.cmp === 404,
+      JSON.stringify(framesInfo).slice(0, 260));
+
     // Interaction 1: free-watch CTA -> redirect to GitHub Pages
     const clickedFree = await clickByText(page, 'تماشای رایگان').catch(() => false);
     log(`[CF] click «تماشای رایگان»: ${clickedFree}`);
