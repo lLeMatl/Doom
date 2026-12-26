@@ -1,4 +1,4 @@
-const CACHE_NAME = "doomplay-public-shell-v3";
+const CACHE_NAME = "doomplay-public-shell-v4";
 const SHELL_URL = new URL("/", self.location.origin).href;
 const PUBLIC_ASSET = /^\/_next\/static\/.+\.(?:js|css|woff2)$/i;
 const PUBLIC_IMAGES = new Set([
@@ -14,7 +14,7 @@ function isPublicAsset(url) {
   return PUBLIC_ASSET.test(url.pathname) || PUBLIC_IMAGES.has(url.pathname);
 }
 
-const MODAL_SCRIPT = '<script src="/doomplay-update-modal.js?v=3" defer></script>';
+const MODAL_SCRIPT = '<script src="/doomplay-update-modal.js?v=4" defer></script>';
 function injectModal(html, response) {
   if (!html.includes("</body>") || html.includes("doomplay-update-modal")) return null;
   const injected = html.replace("</body>", MODAL_SCRIPT + "</body>");
