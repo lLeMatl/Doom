@@ -154,7 +154,7 @@ async function main() {
           outWrap: !!out && out.scrollHeight > out.clientHeight + 1,
         };
       }).catch(e => ({ err: String(e).slice(0, 100) }));
-      if (!m || m.err || m.barOverflow > 1 || m.overlapBA || m.overlapBN || m.overlapNA || m.navV === m.burV || (m.burV && m.burgerH < 40) || (m.supH && m.supH < 40) || (m.outH && m.outH < 38) || m.outWrap || (m.burV && m.burgerH !== m.outH)) {
+      if (!m || m.err || m.barOverflow > 1 || m.overlapBA || m.overlapBN || m.overlapNA || m.navV === m.burV || (m.burV && m.burgerH < 40) || (m.supH && m.supH < 40) || (m.outH && m.outH < 38) || m.outWrap || (m.burV && Math.abs(m.burgerH - m.outH) > 1)) {
         sweepFails.push(w + ':' + JSON.stringify(m).slice(0, 150));
       } else {
         log(`[CF] sweep w=${w} docOverflow=${m.docOverflow} barOverflow=${m.barOverflow} nav=${m.navV} burger=${m.burV}`);

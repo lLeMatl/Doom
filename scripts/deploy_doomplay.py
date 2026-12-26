@@ -284,7 +284,7 @@ def main():
         checks.append(ok)
         return ok
     check_absent("modal file removed (404)", urllib.parse.urljoin(base, "doomplay-update-modal.js"))
-    check("sw cache v20", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v20")
+    check("sw cache v21", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v21")
     check_absent("sw has no modal injection", urllib.parse.urljoin(base, "sw.js"), b"doomplay-update-modal", want_status=200)
     check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u14.js"), b"doomplay-update-modal", want_status=200)
     check("homepage", base, b"1kh4iistgevf_")
@@ -303,10 +303,10 @@ def main():
     check("landing chunk with-VPN badge text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u19.js"),
           "با فیلترشکن".encode("utf-8"))
     check("homepage SSR Polaris card text", base, "تیم پولاریس با همکاری".encode("utf-8"))
-    check("landing CSS sticky header (v20)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v20.css"), b"position:sticky")
+    check("landing CSS sticky header (v21)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v21.css"), b"position:sticky")
     check("hero v17 image served", urllib.parse.urljoin(base, "hero-doom-v17.jpg"), b"\xff\xd8\xff")
-    check("landing CSS v20 green/gold palette", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v20.css"), b"--green:#3cb179")
-    check("landing CSS brand link (v20)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v20.css"), b".brand-link")
+    check("landing CSS v21 green/gold palette", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v21.css"), b"--green:#3cb179")
+    check("landing CSS brand link (v21)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v21.css"), b".brand-link")
     check_absent("startup VPN banner text gone from landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u19.js"),
           "برای اتصال به سرویس، فیلترشکن را روشن کنید.".encode("utf-8"), want_status=200)
     check_absent("startup VPN banner text gone from homepage SSR", base,
