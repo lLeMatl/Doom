@@ -1,8 +1,6 @@
 name: Debug frontends with Chromium (both sites)
 on:
   workflow_dispatch:
-  push:
-    branches: [arena/fcc074a2-doom]
 permissions:
   contents: read
   issues: write

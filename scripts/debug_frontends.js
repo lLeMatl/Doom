@@ -75,7 +75,7 @@ async function main() {
     log(`[CF] body head: ${info.bodyTextHead || info.err || ''}`);
     log(`[CF] buttons: ${JSON.stringify(info.buttons || [])}`);
     log(`[CF] canPlayType (Linux chrome): ${info.hevcCanPlay || ''}`);
-    check('CF', 'homepage loads + renders', !!resp && resp.status() === 200 && info.rootChildren > 0, `status=${resp ? resp.status() : '?'} rootChildren=${info.rootChildren}`);
+    check('CF', 'homepage loads + renders', !!resp && resp.status() === 200 && ((info.bodyTextHead || '').length > 150) && (info.buttons || []).length >= 3, `status=${resp ? resp.status() : '?'} textLen=${(info.bodyTextHead || '').length} buttons=${(info.buttons || []).length}`);
 
     // Interaction 1: free-watch CTA -> redirect to GitHub Pages
     const clickedFree = await clickByText(page, 'تماشای رایگان').catch(() => false);

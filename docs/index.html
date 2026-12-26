@@ -193,7 +193,7 @@
             <div>پیک<div class="mv" id="mPeak">–</div><div class="bar"><i id="barPeak"></i></div></div>
             <div>کاهش پیک<div class="mv" id="mRed">–</div><div class="bar"><i id="barRed"></i></div></div>
           </div>
-          <div class="lab-note" id="labNote">اکولایزر با WebAudio روی صدای فیلم اعمال می‌شود. نقطه‌های نمودار را بکشید یا پریست انتخاب کنید.</div>
+          <div class="lab-note" id="labNote">نقطه‌های نمودار را بکشید یا پریست انتخاب کنید؛ صدا مستقیم و بدون واسطه پخش می‌شود.</div>
         </div>
 
         <div id="tab-restore" style="display:none">
@@ -418,12 +418,10 @@
     } catch (e) { actx = null; filters = []; }
   }
   function tryInitAudio() {
-    if (audioTried) return; audioTried = true;
-    try {
-      fetch(P1, { headers: { Range: 'bytes=0-1023' } }).then(function (r) {
-        if (r.ok || r.status === 206) initAudioGraph();
-      }).catch(function () {});
-    } catch (e) {}
+    // Chromium debug (issue #43): GitHub release assets send no CORS headers, so any
+    // fetch/WebAudio routing gets blocked (and WebAudio would silence cross-origin media).
+    // Keep EQ panel visual-only here; audio plays directly from the media element.
+    audioTried = true;
   }
 
   /* ---------- Audio Lab UI ---------- */
