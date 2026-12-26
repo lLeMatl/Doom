@@ -13,6 +13,7 @@ const OUT_DIR = process.env.SHOTS_DIR || '/tmp/shots';
 const WIDTHS = (process.env.AUDIT_WIDTHS || '360,412,720').split(',').map(Number);
 const ONLY_WIDTH = process.env.AUDIT_ONLY ? Number(process.env.AUDIT_ONLY) : 0;
 const SUMMARY = '/tmp/summary.txt';
+const PREFIX = process.env.AUDIT_PREFIX || 'live';
 
 function log(s) { s = String(s); console.log(s); fs.appendFileSync(SUMMARY, s + '\n'); }
 function findChrome() {
@@ -64,8 +65,8 @@ async function main() {
   const chrome = findChrome();
   if (!chrome) { log('chrome NOT FOUND'); return 1; }
   fs.mkdirSync(OUT_DIR, { recursive: true });
-  try { fs.writeFileSync(SUMMARY, ''); } catch (e) {}
-  log('=== layout audit (Chromium headless) ===');
+  if (process.env.AUDIT_TRUNCATE !== '0') { try { fs.writeFileSync(SUMMARY, ''); } catch (e) {} }
+  log('=== layout audit (Chromium headless) ' + PREFIX + ' ===');
   log('site: ' + SITE);
   const browser = await puppeteer.launch({
     executablePath: chrome, headless: 'new',
@@ -85,7 +86,7 @@ async function main() {
       report[w] = m;
       log(`--- width ${w} ---`);
       log(JSON.stringify(m));
-      const file = path.join(OUT_DIR, `live-${w}.jpg`);
+      const file = path.join(OUT_DIR, `${PREFIX}-${w}.jpg`);
       await page.screenshot({ path: file, fullPage: true, captureBeyondViewport: true, type: 'jpeg', quality: 72 });
       log('shot: ' + file + ' (' + fs.statSync(file).size + ' bytes)');
     } catch (e) {

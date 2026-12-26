@@ -27,10 +27,25 @@ jobs:
       - name: Install puppeteer-core (system Chrome)
         run: |
           mkdir -p /tmp/dbg && cd /tmp/dbg && npm init -y >/dev/null 2>&1 && npm i puppeteer-core@23 --no-audit --no-fund
+      - name: Serve the local page snapshot
+        run: |
+          nohup python3 scripts/serve_site_pages.py > /tmp/serve.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf -o /dev/null http://127.0.0.1:8080/ && break; sleep 1; done
+          curl -s -o /dev/null -w "local page status=%{http_code}\n" http://127.0.0.1:8080/
+      - name: Audit the local (pre-deploy) stylesheet
+        env:
+          NODE_PATH: /tmp/dbg/node_modules
+          SITE_URL: http://127.0.0.1:8080/
+          AUDIT_PREFIX: local
+          AUDIT_TRUNCATE: "1"
+          AUDIT_WIDTHS: ${{ inputs.widths }}
+        run: node scripts/layout_audit.js
       - name: Run layout audit
         env:
           NODE_PATH: /tmp/dbg/node_modules
           SITE_URL: ${{ inputs.site_url }}
+          AUDIT_PREFIX: live
+          AUDIT_TRUNCATE: "0"
           AUDIT_WIDTHS: ${{ inputs.widths }}
         run: node scripts/layout_audit.js
       - name: Upload screenshots
@@ -48,6 +63,7 @@ jobs:
         if: always()
         run: |
           mkdir -p layout-artifacts
+          rm -f layout-artifacts/*.jpg layout-artifacts/*.json 2>/dev/null || true
           cp /tmp/shots/*.jpg /tmp/shots/report.json layout-artifacts/ 2>/dev/null || true
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

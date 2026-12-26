@@ -172,3 +172,50 @@ header .actions .outline{flex:none;white-space:nowrap}
   header .actions .outline svg{width:13px;height:13px}
 }
 
+/* ==================== doomplay layout polish v23 (dp-layout-v23) ====================
+   Appended after the compiled stylesheet: same specificity, later source order,
+   so it only refines spacing/alignment of the public landing page. */
+
+:root{--dp-radius:18px}
+
+/* ---- room cards: one rhythm, price pinned to the bottom ---- */
+.plan{display:flex;flex-direction:column;justify-content:center;min-height:150px;padding:20px 24px;border-radius:var(--dp-radius)}
+.plan strong{line-height:1.55}
+.plan .feature{margin:6px 0 10px;flex-wrap:wrap;row-gap:6px}
+.plan .netbadge{margin-bottom:12px;align-self:flex-start}
+.plan .cost{margin-top:auto;line-height:1.4}
+.plan .ticketArt{opacity:.92;pointer-events:none}
+@media (max-width:1150px){.plan{padding:18px 20px;min-height:144px}}
+
+/* ---- hero + rooms: centered composition up to tablet width instead of the
+   right-aligned 380px block that used to sit on top of the artwork ---- */
+@media (min-width:731px) and (max-width:1024px){
+  .poster{height:clamp(420px,64vw,560px);background-position:50% 18%}
+  .hero{justify-content:center;align-items:flex-start;height:auto;min-height:0;padding-top:clamp(200px,34vw,320px);padding-bottom:0}
+  .details{width:100%;max-width:600px;text-align:center}
+  .movie{align-items:center;width:auto;margin:0 auto 20px}
+  .meta,.cta{justify-content:center}
+  .details p{margin:16px auto 22px;max-width:94%}
+  .rooms{max-width:600px;margin-inline:auto;padding-top:34px}
+  .title{margin-bottom:16px}
+  .plans{grid-template-columns:1fr;gap:14px}
+}
+
+/* ---- phones: a touch tighter, cards keep their own width ---- */
+@media (max-width:730px){
+  .rooms{max-width:560px;padding-top:30px}
+  .plans{gap:12px}
+  .title button{flex:none}
+}
+
+/* ---- sample frames: symmetrical 2x2 gallery above phone width ---- */
+@media (min-width:731px){
+  section.wrap > div[style*="auto-fit"]{grid-template-columns:repeat(2,minmax(0,1fr))!important;max-width:920px}
+}
+
+/* ---- long copy: comfortable line length and section rhythm ---- */
+@media (min-width:731px){
+  section.wrap h2,section.wrap p{max-width:660px!important}
+}
+section.wrap + section.wrap{margin-top:6px}
+footer{margin-top:44px!important}
