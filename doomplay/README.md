@@ -51,8 +51,8 @@ every visit — «دووم پلی آپدیت شد … برای دیدن بهتر
 آپدیت کنید» — links to <https://llematl.github.io/1080p-Telesync-LMHD-SoftSub/>,
 and stops online playback (pauses/blocks every `<video>`/`<audio>` and `play()`).
 Loaded by a `<script defer>` in `site-pages/index.html` and by a tiny loader
-appended to the always-loaded entry chunk `_next/static/chunks/1kh4iistgevf_-u4.js`
-(SW cache bumped to v4, which also injects the modal script into HTML navigations; modal design is minimal: plain dark card, no badge/icon/animation). ⚠️ Re-running the frontend crawler against the live
+appended to the always-loaded entry chunk `_next/static/chunks/1kh4iistgevf_-u5.js`
+(SW cache bumped to v5, which also injects the modal script into HTML navigations; modal design is minimal: plain dark card, no badge/icon/animation). ⚠️ Re-running the frontend crawler against the live
 site before this modal is deployed there will overwrite that loader chunk —
 re-apply it after any re-import.
 **Deployed live:** merged to `main` (PR #12) and deployed to the Cloudflare

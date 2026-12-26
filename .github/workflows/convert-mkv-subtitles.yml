@@ -1,8 +1,6 @@
 name: Extract MKV embedded subtitle
 on:
   workflow_dispatch:
-  push:
-    branches: [arena/f5ff7ed7-doom]
 permissions:
   contents: write
   issues: write
