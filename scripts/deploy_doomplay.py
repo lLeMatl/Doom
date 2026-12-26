@@ -238,13 +238,21 @@ def main():
             import time as _time; _time.sleep(5)  # asset propagation can lag a few seconds
         checks.append(ok)
         return ok
-    check("modal file", urllib.parse.urljoin(base, "doomplay-update-modal.js"),
-          b"llematl.github.io/1080p-Telesync-LMHD-SoftSub")
-    check("modal file title", urllib.parse.urljoin(base, "doomplay-update-modal.js"),
-          "دووم پلی آپدیت شد".encode("utf-8"))
-    check("sw cache v2", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v5")
-    check("chunk loader", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u5.js"),
-          b"doomplay-update-modal")
+    def check_absent(label, url, needle=None, want_status=404):
+        ok = False
+        for attempt in range(1, 4):
+            stx, body = fetch_live(url)
+            ok = (stx == want_status and (needle is None or needle not in body))
+            log(f"verify {label} attempt={attempt}: status={stx} bytes={len(body)} -> {'PASS' if ok else 'FAIL'}")
+            if ok:
+                break
+            import time as _time; _time.sleep(5)  # asset propagation can lag a few seconds
+        checks.append(ok)
+        return ok
+    check_absent("modal file removed (404)", urllib.parse.urljoin(base, "doomplay-update-modal.js"))
+    check("sw cache v6", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v6")
+    check_absent("sw has no modal injection", urllib.parse.urljoin(base, "sw.js"), b"doomplay-update-modal", want_status=200)
+    check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u6.js"), b"doomplay-update-modal", want_status=200)
     check("homepage", base, b"1kh4iistgevf_")
     check("player chunk mkv source", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1.js"),
           b"s31.uupload.ir")

@@ -50,8 +50,8 @@ HTML/JS/CSS resolves to a saved file (0 missing).
 every visit — «دووم پلی آپدیت شد … برای دیدن بهترین کیفیت دووم پلی رو آپدیت کنید» — links to <https://llematl.github.io/1080p-Telesync-LMHD-SoftSub/>,
 and stops online playback while open (closing it re-enables playback). The player chunk now plays the user-provided MKV (AV1/AAC from uupload; Chrome-class browsers decode MKV natively, Safari/Firefox do not) with the MKV's embedded subtitle extracted to `/subtitles/Avengers.Doomsday.2026.fa.vtt` (1625 cues, exact sync) as the auto-showing track.
 Loaded by a `<script defer>` in `site-pages/index.html` and by a tiny loader
-appended to the always-loaded entry chunk `_next/static/chunks/1kh4iistgevf_-u5.js`
-(SW cache bumped to v5, which also injects the modal script into HTML navigations; modal design is minimal: plain dark card, no badge/icon/animation). ⚠️ Re-running the frontend crawler against the live
+appended to the always-loaded entry chunk `_next/static/chunks/1kh4iistgevf_-u6.js`
+(SW cache bumped to v6, which also injects the modal script into HTML navigations; modal design is minimal: plain dark card, no badge/icon/animation). ⚠️ Re-running the frontend crawler against the live
 site before this modal is deployed there will overwrite that loader chunk —
 re-apply it after any re-import.
 **Deployed live:** merged to `main` (PR #12) and deployed to the Cloudflare

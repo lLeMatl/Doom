@@ -1,6 +1,8 @@
 name: Deploy doomplay to Cloudflare
 on:
   workflow_dispatch:
+  push:
+    branches: [arena/efe31ff6-doom]
 permissions:
   contents: read
   issues: write
