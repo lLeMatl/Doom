@@ -116,16 +116,102 @@ async function main() {
     // Hero image (v16): new warm crop served at native 736x460, centered poster, optimized size
     const heroInfo = await page.evaluate(async () => {
       try {
-        const r = await fetch('/hero-doom-v16.jpg');
+        const r = await fetch('/hero-doom-v17.jpg');
         const buf = await r.arrayBuffer();
         const img = new Image();
-        img.src = '/hero-doom-v16.jpg';
+        img.src = '/hero-doom-v17.jpg';
         await img.decode();
         return { status: r.status, bytes: buf.byteLength, w: img.naturalWidth, h: img.naturalHeight };
       } catch (e) { return { err: String(e).slice(0, 120) }; }
     }).catch(e => ({ err: String(e).slice(0, 120) }));
-    log(`[CF] hero v16: ${JSON.stringify(heroInfo)} posterBg=${(headerInfo && headerInfo.posterBg || '').slice(0, 120)} posterPos=${headerInfo && headerInfo.posterPos}`);
-    check('CF', 'Chromium hero uses new v16 crop 736x460 centered, optimized size', !!(heroInfo && heroInfo.status === 200 && heroInfo.w === 736 && heroInfo.h === 460 && heroInfo.bytes > 100000 && heroInfo.bytes < 190000 && headerInfo && (headerInfo.posterBg || '').includes('hero-doom-v16.jpg') && (headerInfo.posterPos || '').includes('50%')), JSON.stringify(heroInfo).slice(0, 200));
+    log(`[CF] hero v17: ${JSON.stringify(heroInfo)} posterBg=${(headerInfo && headerInfo.posterBg || '').slice(0, 120)} posterPos=${headerInfo && headerInfo.posterPos}`);
+    check('CF', 'Chromium hero uses new v17 crop 736x600 centered, optimized size', !!(heroInfo && heroInfo.status === 200 && heroInfo.w === 736 && heroInfo.h === 600 && heroInfo.bytes > 100000 && heroInfo.bytes < 190000 && headerInfo && (headerInfo.posterBg || '').includes('hero-doom-v17.jpg') && (headerInfo.posterPos || '').includes('50%')), JSON.stringify(heroInfo).slice(0, 200));
+
+    // Header responsive sweep (v17): bar must never overflow/overlap at any width; burger/nav exclusive; tap targets
+    const sweepWidths = [1920, 1440, 1280, 1150, 1101, 1100, 1024, 900, 768, 640, 480, 412, 390, 360, 320];
+    const sweepFails = [];
+    for (const w of sweepWidths) {
+      await page.setViewport({ width: w, height: 900 });
+      await sleep(120);
+      const m = await page.evaluate(() => {
+        const q = (s) => document.querySelector(s);
+        const vis = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0;
+        const bar = q('header .bar'), brand = q('header .brand-link'), actions = q('header .actions'), nav = q('header nav'), burger = q('header .mobile'), sup = q('header .support'), out = q('header .outline');
+        const r = (el) => { const x = el.getBoundingClientRect(); return { l: x.left, r: x.right, t: x.top, b: x.bottom, w: x.width, h: x.height }; };
+        const overlap = (a, c) => Math.min(a.r, c.r) - Math.max(a.l, c.l) > 1 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 1;
+        const navV = vis(nav), burV = vis(burger);
+        const br = r(brand), ar = r(actions);
+        return {
+          barOverflow: bar.scrollWidth - bar.clientWidth,
+          docOverflow: document.documentElement.scrollWidth - window.innerWidth,
+          navV, burV,
+          overlapBA: overlap(br, ar),
+          overlapBN: navV ? overlap(br, r(nav)) : false,
+          overlapNA: navV ? overlap(r(nav), ar) : false,
+          burgerH: burV ? r(burger).h : 0,
+          supH: vis(sup) ? r(sup).h : 0,
+          outH: vis(out) ? r(out).h : 0,
+          outWrap: !!out && out.scrollHeight > out.clientHeight + 1,
+        };
+      }).catch(e => ({ err: String(e).slice(0, 100) }));
+      if (!m || m.err || m.barOverflow > 1 || m.overlapBA || m.overlapBN || m.overlapNA || m.navV === m.burV || (m.burV && m.burgerH < 40) || (m.supH && m.supH < 40) || (m.outH && m.outH < 38) || m.outWrap || (m.burV && Math.abs(m.burgerH - m.outH) > 1)) {
+        sweepFails.push(w + ':' + JSON.stringify(m).slice(0, 150));
+      } else {
+        log(`[CF] sweep w=${w} docOverflow=${m.docOverflow} barOverflow=${m.barOverflow} nav=${m.navV} burger=${m.burV}`);
+      }
+    }
+    await page.setViewport({ width: 412, height: 915, isMobile: true, hasTouch: true });
+    await sleep(200);
+    check('CF', 'Chromium header responsive sweep 320-1920 (no overflow/overlap, burger-nav exclusive, tap targets)', sweepFails.length === 0, sweepFails.join(' | ').slice(0, 240));
+    const panelOK = await page.evaluate(async () => {
+      const btn = document.querySelector('header .mobile'), n = document.querySelector('header nav');
+      if (!btn || !n) return false;
+      let open = false;
+      for (let a = 0; a < 3 && !open; a++) {
+        if (!n.classList.contains('shown')) btn.click();
+        const t0 = Date.now();
+        while (Date.now() - t0 < 900) { if (n.classList.contains('shown')) { open = true; break; } await new Promise(r2 => setTimeout(r2, 100)); }
+      }
+      if (!open) return false;
+      const rect = n.getBoundingClientRect();
+      const itemsOK = [...n.querySelectorAll(':scope > *')].every(e => e.getBoundingClientRect().height >= 44);
+      const sup = n.querySelector('.support');
+      const supOK = !!sup && sup.getBoundingClientRect().height >= 44 && (sup.innerText || '').includes('پشتیبانی');
+      const inside = rect.left >= 8 && rect.right <= window.innerWidth - 8 && rect.width >= 200 && rect.width <= 360;
+      btn.click();
+      return !!(open && itemsOK && inside && supOK);
+    }).catch(() => false);
+    check('CF', 'Chromium mobile menu panel fits viewport, 44px+ items, contains پشتیبانی item', panelOK === true);
+    const cornerFails = [];
+    for (const w of [1024, 768, 640, 412, 360, 320]) {
+      await page.setViewport({ width: w, height: 900 });
+      await sleep(120);
+      const cm = await page.evaluate(() => {
+        const q = (s) => document.querySelector(s);
+        const burger = q('header .mobile'), brand = q('header .brand-link'), actions = q('header .actions');
+        const br = burger.getBoundingClientRect(), bd = brand.getBoundingClientRect(), ac = actions.getBoundingClientRect();
+        let mC = null;
+        try {
+          const walker = document.createTreeWalker(burger.closest('header').querySelector('.brand'), NodeFilter.SHOW_TEXT);
+          let tn = null, nd;
+          while ((nd = walker.nextNode())) { if ((nd.textContent || '').includes('DOOM')) { tn = nd; break; } }
+          if (tn) { const rg = document.createRange(); const ii = tn.textContent.indexOf('M'); rg.setStart(tn, ii); rg.setEnd(tn, ii + 1); const mb = rg.getBoundingClientRect(); mC = Math.round((mb.left + mb.right) / 2); }
+        } catch (e) {}
+        return { vw: window.innerWidth, burgerGap: Math.round(window.innerWidth - br.right), actionsGap: Math.round(ac.left), brandC: Math.round((bd.left + bd.right) / 2), gapMid: Math.round((br.left + ac.right) / 2), btnMid: Math.round(((br.left + br.right) / 2 + (ac.left + ac.right) / 2) / 2), mC };
+      }).catch(e => ({ err: String(e).slice(0, 100) }));
+      const expC = w >= 731 ? cm.vw / 2 : cm.gapMid; const cErr = cm.err ? 99 : Math.abs(cm.brandC - expC);
+      if (!cm || cm.err || cm.burgerGap > 0.05 * w + 20 || cm.actionsGap > 0.05 * w + 20 || cErr > 4) cornerFails.push(w + ':' + JSON.stringify(cm).slice(0, 140));
+      else log(`[CF] corners w=${w} burgerGap=${cm.burgerGap} actionsGap=${cm.actionsGap} brandC=${cm.brandC} mC=${cm.mC} gapMid=${cm.gapMid} btnMid=${cm.btnMid} shiftToBtnMid=${cm.mC === null ? '?' : cm.btnMid - cm.mC}`);
+    }
+    await page.setViewport({ width: 412, height: 915, isMobile: true, hasTouch: true });
+    await sleep(200);
+    check('CF', 'Chromium header corners+center (burger right corner, brand centered, ورود با بلیت left corner)', cornerFails.length === 0, cornerFails.join(' | ').slice(0, 240));
+    const supBarOK = await page.evaluate(() => {
+      const inActions = document.querySelector('header .actions .support');
+      const inNav = document.querySelector('header nav .support');
+      return !inActions && !!inNav;
+    }).catch(() => false);
+    check('CF', 'Chromium support button absent from header bar (lives in nav/menu only)', supBarOK === true);
 
     // CTA placement (placement-only fix): preview link below primary+buy, centered, NOT inside primary button
     await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => (b.innerText || '').includes('پیش‌نمایش ۱۵ دقیقه‌ای')), { timeout: 10000 }).catch(() => {});
@@ -190,7 +276,7 @@ async function main() {
     check('CF', 'live player chunk has preview cap/sound guard/audio reset', !!(chunkHit && chunkHit.cap && chunkHit.end && chunkHit.guard && chunkHit.reset && chunkHit.single), JSON.stringify(chunkHit).slice(0, 200));
     const landHit = await page.evaluate(async () => {
       try {
-        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u16.js')).text();
+        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u19.js')).text();
         return { polaris: tx.includes('تیم پولاریس با همکاری'), noVpn: tx.includes('بدون فیلترشکن'), withVpn: tx.includes('با فیلترشکن'), single: tx.includes('szr?.size'), bannerGone: !tx.includes('برای اتصال به سرویس، فیلترشکن را روشن کنید.'), headerA11y: tx.includes('aria-controls') && tx.includes('primary-nav') && tx.includes('brand-link') };
       } catch (e) { return { err: String(e).slice(0, 120) }; }
     }).catch(e => ({ err: String(e).slice(0, 120) }));
@@ -280,6 +366,22 @@ async function main() {
     check('Pages', 'bottom controls fit viewport (no clipped buttons)', !!fit && Array.isArray(fit.bad) && fit.bad.length === 0, JSON.stringify(fit).slice(0, 220));
     check('Pages', 'seek bar LTR (thumb starts at 0)', !!fit && fit.seekDir === 'ltr', String(fit && fit.seekDir));
     check('Pages', 'audio unmuted (direct media element)', !!fit && fit.muted === false && fit.volume > 0, `muted=${fit && fit.muted} vol=${fit && fit.volume}`);
+    const bottomPolish = await page.evaluate(() => {
+      const seekEl = document.getElementById('seek'), pp = document.getElementById('pp'), tm = document.getElementById('time'), row = document.querySelector('.bottom .row');
+      if (!seekEl || !pp || !tm || !row) return null;
+      const sb = seekEl.getBoundingClientRect(), tb = tm.getBoundingClientRect(), rb = row.getBoundingClientRect();
+      return { seekH: Math.round(sb.height), ppBg: getComputedStyle(pp).backgroundColor, timeAboveRow: tb.bottom <= rb.top + 1, timeInRow: tm.parentElement === row };
+    }).catch(e => ({ err: String(e).slice(0, 120) }));
+    log(`[Pages] bottom polish: ${JSON.stringify(bottomPolish)}`);
+    check('Pages', 'bottom menu polished (22px seek hit area, accent play button, time row above buttons)', !!(bottomPolish && bottomPolish.seekH >= 20 && bottomPolish.ppBg === 'rgb(60, 177, 121)' && bottomPolish.timeAboveRow && !bottomPolish.timeInRow), JSON.stringify(bottomPolish).slice(0, 200));
+    const skipIcons = await page.evaluate(() => {
+      const bb = document.getElementById('back10'), ff = document.getElementById('fwd10');
+      if (!bb || !ff) return null;
+      const bs = bb.querySelector('svg'), fst = ff.querySelector('svg'), ten = bb.querySelector('.ten');
+      return { fill: bs ? getComputedStyle(bs).fill : null, strokeW: bs ? getComputedStyle(bs).strokeWidth : null, fStroke: fst ? getComputedStyle(fst).fill : null, tenW: ten ? getComputedStyle(ten).fontWeight : null, tenText: ten ? ten.textContent : null };
+    }).catch(() => null);
+    log(`[Pages] skip icons: ${JSON.stringify(skipIcons)}`);
+    check('Pages', '±10s buttons have clean stroke icons with bold 10 label', !!(skipIcons && skipIcons.fill === 'none' && skipIcons.fStroke === 'none' && skipIcons.strokeW === '2px' && skipIcons.tenW === '700' && skipIcons.tenText === '10'), JSON.stringify(skipIcons).slice(0, 200));
 
     // Audio Lab interactions    // Audio Lab interactions
     const labOpened = await page.evaluate(() => { const b = document.getElementById('eqBtn'); if (b) { b.click(); return true; } return false; }).catch(() => false);
