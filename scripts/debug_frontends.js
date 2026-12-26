@@ -100,92 +100,35 @@ async function main() {
     log(`[CF] url after free-watch click: ${url1}`);
     check('CF', 'free-watch CTA redirects to GitHub Pages', clickedFree && url1.startsWith('https://llematl.github.io/Doom/'), url1.slice(0, 120));
 
-    // Interaction 2: reload CF, click 15-min preview -> player overlay + video
+    // Interaction 2: reload CF, click 15-min preview -> redirects to GitHub Pages player in preview mode
     await page.goto('https://doomplay.altiora-ir.workers.dev/', { waitUntil: 'networkidle2', timeout: 60000 }).catch(() => {});
     await sleep(2000);
+    // Live-served CF player chunk (paid rooms) still carries 15-min cap / sound guard / audio reset
+    const chunkHit = await page.evaluate(async () => {
+      try {
+        const tx = await (await fetch('/_next/static/chunks/3dpdgfvfmo3-1-u11.js')).text();
+        return { cap: tx.includes('Z(!i?900:'), end: tx.includes('!i&&b>=900'), guard: tx.includes('new URL(cs).origin'), reset: tx.includes('(Z=aw(null)),_=!1') };
+      } catch (e) { return { err: String(e).slice(0, 120) }; }
+    }).catch(e => ({ err: String(e).slice(0, 120) }));
+    log(`[CF] live player chunk needles: ${JSON.stringify(chunkHit)}`);
+    check('CF', 'live player chunk has preview cap/sound guard/audio reset', !!(chunkHit && chunkHit.cap && chunkHit.end && chunkHit.guard && chunkHit.reset), JSON.stringify(chunkHit).slice(0, 200));
     const clickedPrev = await clickByText(page, 'پیش‌نمایش ۱۵ دقیقه‌ای').catch(() => false);
     log(`[CF] click preview («پیش‌نمایش ۱۵ دقیقه‌ای»): ${clickedPrev}`);
-    await sleep(4000);
-    const pinfo = await page.evaluate(() => {
+    await sleep(3500);
+    const url2 = page.url();
+    log(`[CF] url after preview click: ${url2}`);
+    check('CF', '15-min preview redirects to GitHub Pages player (?preview=1)', clickedPrev && url2.startsWith('https://llematl.github.io/Doom/') && url2.includes('preview=1'), url2.slice(0, 140));
+    const pvinfo = await page.evaluate(() => {
       const v = document.querySelector('video');
-      return v ? {
-        src: (v.src || v.currentSrc || '').slice(0, 160),
-        readyState: v.readyState, networkState: v.networkState,
-        err: v.error ? v.error.code + ':' + v.error.message : null,
-        tracks: v.querySelectorAll('track').length,
-        trackSrcs: [...v.querySelectorAll('track')].map(t => t.getAttribute('src')),
-      } : null;
-    }).catch(e => ({ err: String(e).slice(0, 200) }));
-    log(`[CF] preview player video: ${JSON.stringify(pinfo)}`);
-    const hevcSupported = (info.hevcCanPlay || '').includes('"hvc1":"probably"') || (info.hevcCanPlay || '').includes('"hvc1":"maybe"');
-    if (!clickedPrev || !pinfo || !pinfo.src) check('CF', '15-min preview opens player', false, JSON.stringify(pinfo).slice(0, 200));
-    else if (!hevcSupported) check('CF', '15-min preview opens player (HEVC decode unsupported on Linux Chrome = WARN expected)', 'WARN', 'src=' + pinfo.src.slice(0, 120) + ' err=' + JSON.stringify(pinfo.err));
-    else check('CF', '15-min preview opens player', pinfo.src.includes('movie-hevc-v1') || pinfo.src.includes('part1'), pinfo.src.slice(0, 140));
-    // Preview duration display must be 00:15:00 (not full part1 01:10:41)
-    const disp = await page.evaluate(() => {
-      const spans = [...document.querySelectorAll('.bottom span')];
-      const t = spans.map(s => s.innerText || '').find(x => x.includes('/')) || '';
-      return { text: t.trim() };
+      return {
+        src: v ? (v.src || v.currentSrc || '').slice(0, 140) : null,
+        time: document.getElementById('time')?.innerText,
+        seekMax: document.getElementById('seek')?.max,
+        title: document.getElementById('topTitle')?.innerText,
+      };
     }).catch(e => ({ err: String(e).slice(0, 120) }));
-    log(`[CF] preview time display: ${JSON.stringify(disp)}`);
-    check('CF', 'preview displays 15:00 total (not 1:10:41)', !!disp && (disp.text || '').includes('00:15:00'), JSON.stringify(disp).slice(0, 200));
-    // Sound guard: player chunk must contain cross-origin WebAudio guard
-    const guardHit = await page.evaluate(async () => {
-      const res = performance.getEntriesByType('resource').map(r => r.name).find(n => n.includes('3dpdgfvfmo3'));
-      if (!res) return 'no-player-resource';
-      try { const tx = await (await fetch(res)).text(); return tx.includes('new URL(cs).origin') ? 'guard-present' : 'guard-missing'; } catch (e) { return 'fetch-err'; }
-    }).catch(() => 'eval-err');
-    log(`[CF] WebAudio cross-origin guard: ${guardHit}`);
-    check('CF', 'cross-origin WebAudio guard present (sound not silenced)', guardHit === 'guard-present', String(guardHit));
-    // Audio Lab: open, set volume 35, reset -> defaults (volume 100, cinema, auto on)
-    let labOk = 'WARN';
-    try {
-      const openedLab = await page.evaluate(() => { const b = document.querySelector('button[aria-label="تنظیم صدای هوشمند"]'); if (b) { b.click(); return true; } return false; });
-      await sleep(1200);
-      const lab1 = await page.evaluate(() => {
-        const reset = document.querySelector('.al-reset');
-        const vol = document.querySelector('#al-volume');
-        return { hasReset: !!reset, resetText: (reset && reset.innerText || '').trim(), vol: vol && vol.value, panelHidden: document.querySelector('.al-panel')?.hidden };
-      }).catch(e => ({ err: String(e).slice(0, 120) }));
-      log(`[CF] audio lab open=${openedLab} ${JSON.stringify(lab1)}`);
-      if (openedLab && lab1 && lab1.hasReset) {
-        await page.evaluate(() => { const v = document.querySelector('#al-volume'); if (v) { v.value = '35'; v.dispatchEvent(new Event('input', { bubbles: true })); } });
-        await sleep(300);
-        await page.evaluate(() => document.querySelector('.al-reset')?.click());
-        await sleep(400);
-        const lab2 = await page.evaluate(() => ({
-          vol: document.querySelector('#al-volume')?.value,
-          cinemaPressed: document.querySelector('[data-preset="cinema"]')?.getAttribute('aria-pressed'),
-          autoChecked: document.querySelector('.al-switch')?.getAttribute('aria-checked'),
-          savedVol: (() => { try { const s = JSON.parse(localStorage.getItem('doomplay-audio-v1') || '{}'); return s.volume; } catch (e) { return null; } })(),
-        })).catch(e => ({ err: String(e).slice(0, 120) }));
-        log(`[CF] audio lab after reset: ${JSON.stringify(lab2)}`);
-        labOk = !!(lab2 && lab2.vol === '100' && lab2.cinemaPressed === 'true' && lab2.autoChecked === 'true' && lab2.savedVol === 100);
-        await page.evaluate(() => document.querySelector('.al-close')?.click()).catch(() => {});
-      }
-    } catch (e) { log(`[CF] audio lab test error: ${String(e).slice(0, 160)}`); }
-    check('CF', 'Audio Lab reset to defaults (vol=100/cinema/auto)', labOk, 'open lab, set vol 35, click reset');
-
-    // Preview-end enforcement simulation (seek near 900; PASS only if ended overlay shows, WARN if Linux HEVC inconclusive)
-    let enf = 'WARN';
-    try {
-      await page.evaluate(async () => {
-        const v = document.querySelector('video');
-        if (!v) return;
-        try { v.currentTime = 898; } catch (e) {}
-        if (v.paused) { try { await v.play(); } catch (e) {} }
-      });
-      await sleep(3000);
-      const after = await page.evaluate(() => {
-        const v = document.querySelector('video');
-        return { t: v ? v.currentTime : null, paused: v ? v.paused : null, endedShown: (document.body.innerText || '').includes('پایان تماشای رایگان') };
-      });
-      log(`[CF] preview-end simulation after: ${JSON.stringify(after)}`);
-      if (after && after.endedShown) enf = true;
-      else if (after && after.t >= 900) enf = false;
-      else enf = 'WARN';
-    } catch (e) { log(`[CF] preview-end simulation error: ${String(e).slice(0, 160)}`); }
-    check('CF', 'preview stops at 15:00 with پایان تماشای رایگان', enf, 'seek-simulation (WARN=HEVC seek/play inconclusive on Linux)');
+    log(`[CF] preview on Pages player: ${JSON.stringify(pvinfo)}`);
+    check('CF', 'preview plays in Pages player (part1, 15:00 cap)', !!(pvinfo && pvinfo.src && pvinfo.src.includes('part1') && (pvinfo.time || '').includes('00:15:00') && String(pvinfo.seekMax) === '900'), JSON.stringify(pvinfo).slice(0, 220));
     await page.close();
 
     log(`[CF] console errors/warnings: ${store.console.length} ${JSON.stringify(store.console.slice(0, 6))}`);
@@ -333,6 +276,25 @@ async function main() {
     log(`[Pages] preview mode: ${JSON.stringify(pv)}`);
     check('Pages', 'preview mode shows 00:15:00 + seek max 900', !!pv && (pv.time || '').includes('00:15:00') && String(pv.seekMax) === '900', JSON.stringify(pv).slice(0, 220));
     check('Pages', 'preview toggle in settings + preview title', !!pv && pv.hasModeBtn === true && (pv.title || '').includes('پیش‌نمایش'), JSON.stringify(pv).slice(0, 160));
+
+    // Preview-mode end enforcement on Pages: seek near 900, expect pause + end overlay (WARN if inconclusive)
+    let pvEnf = 'WARN';
+    try {
+      await page.evaluate(async () => {
+        const v = document.getElementById('v');
+        try { v.currentTime = 898; } catch (e) {}
+        try { await v.play(); } catch (e) {}
+      });
+      await sleep(3000);
+      const pvAfter = await page.evaluate(() => {
+        const v = document.getElementById('v');
+        return { t: v ? v.currentTime : null, paused: v ? v.paused : null, open: document.getElementById('previewEnd')?.classList.contains('open') };
+      }).catch(e => ({ err: String(e).slice(0, 120) }));
+      log(`[Pages] preview-end simulation: ${JSON.stringify(pvAfter)}`);
+      if (pvAfter && pvAfter.open) pvEnf = true;
+      else if (pvAfter && pvAfter.t >= 900) pvEnf = false;
+    } catch (e) { log(`[Pages] preview-end simulation error: ${String(e).slice(0, 160)}`); }
+    check('Pages', 'preview mode stops at 15:00 with end overlay', pvEnf, 'seek-simulation (WARN=HEVC seek/play inconclusive on Linux)');
 
     // EQ persistence across reload: set night preset, reload, expect +1 dB at band2 retained
     await page.evaluate(() => document.querySelector('[data-preset="night"]')?.click()).catch(() => {});

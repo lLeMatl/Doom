@@ -1,9 +1,9 @@
 {
   "site": "https://doomplay.altiora-ir.workers.dev/",
-  "fetched_at": "2026-12-26T17:36:24.606335+00:00",
+  "fetched_at": "2026-12-26T17:45:47.005501+00:00",
   "asset_count": 33,
   "page_count": 1,
-  "asset_bytes": 4067124,
+  "asset_bytes": 4067279,
   "by_extension": {
     ".css": 2,
     ".ico": 1,
@@ -59,8 +59,8 @@
       "content_type": "text/css"
     },
     {
-      "url": "/_next/static/chunks/1kh4iistgevf_-u11.js",
-      "path": "/_next/static/chunks/1kh4iistgevf_-u11.js",
+      "url": "/_next/static/chunks/1kh4iistgevf_-u12.js",
+      "path": "/_next/static/chunks/1kh4iistgevf_-u12.js",
       "size": 229322,
       "sha256": "4327db96f2fbb407",
       "content_type": "text/javascript"
@@ -80,10 +80,10 @@
       "content_type": "text/javascript"
     },
     {
-      "url": "/_next/static/chunks/3-589jlx6ph24-u9.js",
-      "path": "/_next/static/chunks/3-589jlx6ph24-u9.js",
-      "size": 31260,
-      "sha256": "0a7d705716041efb",
+      "url": "/_next/static/chunks/3-589jlx6ph24-u12.js",
+      "path": "/_next/static/chunks/3-589jlx6ph24-u12.js",
+      "size": 31415,
+      "sha256": "857967d46a524cd3",
       "content_type": "text/javascript"
     },
     {
@@ -244,7 +244,7 @@
       "url": "/sw.js",
       "path": "/sw.js",
       "size": 3465,
-      "sha256": "24f9ad2cbcd06495",
+      "sha256": "18ca25124aab8cda",
       "content_type": "text/javascript"
     }
   ],
@@ -252,12 +252,12 @@
     {
       "url": "/",
       "path": "doomplay/site-pages/index.html",
-      "size": 37600,
-      "sha256": "533f4050e28bae2c"
+      "size": 37603,
+      "sha256": "47e08223ae263c94"
     }
   ],
-  "update_modal": "removed in v6; v7 is SW/entry-chunk cache-bust for the HEVC two-part player (no modal code); v8 is favicon/CORS-probe fix (Chromium debug #43). v9 is CTA placement only: preview link moved out of the primary button to its own centered row below the CTA row (flexBasis 100%), SW v9, entry/landing chunks renamed -u9. v10: CF preview capped at 900s (duration display/seek/±10/end overlay), cross-origin WebAudio guard so GitHub-release audio is not silenced, HEAD probe removed; SW v10, player/entry chunks renamed -u10. v11: Audio Lab reset truly restores defaults incl. volume=100 (CF) and Pages lab gains reset button + EQ persistence + aligned presets; SW v11, player/entry chunks renamed -u11.",
-  "modal_version": 11,
+  "update_modal": "removed in v6; v7 is SW/entry-chunk cache-bust for the HEVC two-part player (no modal code); v8 is favicon/CORS-probe fix (Chromium debug #43). v9 is CTA placement only: preview link moved out of the primary button to its own centered row below the CTA row (flexBasis 100%), SW v9, entry/landing chunks renamed -u9. v10: CF preview capped at 900s (duration display/seek/±10/end overlay), cross-origin WebAudio guard so GitHub-release audio is not silenced, HEAD probe removed; SW v10, player/entry chunks renamed -u10. v11: Audio Lab reset truly restores defaults incl. volume=100 (CF) and Pages lab gains reset button + EQ persistence + aligned presets; SW v11, player/entry chunks renamed -u11. v12: 15-min preview CTA on CF now redirects to GitHub Pages player (?preview=1, resume capped 899) — both preview and full film play in the Pages player; CF player remains for paid rooms. SW v12, landing/entry chunks renamed -u12.",
+  "modal_version": 12,
   "movie_source": {
     "part1": "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part1.mp4",
     "part2": "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part2.mp4",
