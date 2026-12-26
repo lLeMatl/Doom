@@ -116,16 +116,69 @@ async function main() {
     // Hero image (v16): new warm crop served at native 736x460, centered poster, optimized size
     const heroInfo = await page.evaluate(async () => {
       try {
-        const r = await fetch('/hero-doom-v16.jpg');
+        const r = await fetch('/hero-doom-v17.jpg');
         const buf = await r.arrayBuffer();
         const img = new Image();
-        img.src = '/hero-doom-v16.jpg';
+        img.src = '/hero-doom-v17.jpg';
         await img.decode();
         return { status: r.status, bytes: buf.byteLength, w: img.naturalWidth, h: img.naturalHeight };
       } catch (e) { return { err: String(e).slice(0, 120) }; }
     }).catch(e => ({ err: String(e).slice(0, 120) }));
-    log(`[CF] hero v16: ${JSON.stringify(heroInfo)} posterBg=${(headerInfo && headerInfo.posterBg || '').slice(0, 120)} posterPos=${headerInfo && headerInfo.posterPos}`);
-    check('CF', 'Chromium hero uses new v16 crop 736x460 centered, optimized size', !!(heroInfo && heroInfo.status === 200 && heroInfo.w === 736 && heroInfo.h === 460 && heroInfo.bytes > 100000 && heroInfo.bytes < 190000 && headerInfo && (headerInfo.posterBg || '').includes('hero-doom-v16.jpg') && (headerInfo.posterPos || '').includes('50%')), JSON.stringify(heroInfo).slice(0, 200));
+    log(`[CF] hero v17: ${JSON.stringify(heroInfo)} posterBg=${(headerInfo && headerInfo.posterBg || '').slice(0, 120)} posterPos=${headerInfo && headerInfo.posterPos}`);
+    check('CF', 'Chromium hero uses new v17 crop 736x600 centered, optimized size', !!(heroInfo && heroInfo.status === 200 && heroInfo.w === 736 && heroInfo.h === 600 && heroInfo.bytes > 100000 && heroInfo.bytes < 190000 && headerInfo && (headerInfo.posterBg || '').includes('hero-doom-v17.jpg') && (headerInfo.posterPos || '').includes('50%')), JSON.stringify(heroInfo).slice(0, 200));
+
+    // Header responsive sweep (v17): bar must never overflow/overlap at any width; burger/nav exclusive; tap targets
+    const sweepWidths = [1920, 1440, 1280, 1150, 1101, 1100, 1024, 900, 768, 640, 480, 412, 390, 360, 320];
+    const sweepFails = [];
+    for (const w of sweepWidths) {
+      await page.setViewport({ width: w, height: 900 });
+      await sleep(120);
+      const m = await page.evaluate(() => {
+        const q = (s) => document.querySelector(s);
+        const vis = (el) => !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().height > 0;
+        const bar = q('header .bar'), brand = q('header .brand-link'), actions = q('header .actions'), nav = q('header nav'), burger = q('header .mobile'), sup = q('header .support'), out = q('header .outline');
+        const r = (el) => { const x = el.getBoundingClientRect(); return { l: x.left, r: x.right, t: x.top, b: x.bottom, w: x.width, h: x.height }; };
+        const overlap = (a, c) => Math.min(a.r, c.r) - Math.max(a.l, c.l) > 1 && Math.min(a.b, c.b) - Math.max(a.t, c.t) > 1;
+        const navV = vis(nav), burV = vis(burger);
+        const br = r(brand), ar = r(actions);
+        return {
+          barOverflow: bar.scrollWidth - bar.clientWidth,
+          docOverflow: document.documentElement.scrollWidth - window.innerWidth,
+          navV, burV,
+          overlapBA: overlap(br, ar),
+          overlapBN: navV ? overlap(br, r(nav)) : false,
+          overlapNA: navV ? overlap(r(nav), ar) : false,
+          burgerH: burV ? r(burger).h : 0,
+          supH: vis(sup) ? r(sup).h : 0,
+          outH: vis(out) ? r(out).h : 0,
+        };
+      }).catch(e => ({ err: String(e).slice(0, 100) }));
+      if (!m || m.err || m.barOverflow > 1 || m.overlapBA || m.overlapBN || m.overlapNA || m.navV === m.burV || (m.burV && m.burgerH < 40) || (m.supH && m.supH < 40) || (m.outH && m.outH < 38)) {
+        sweepFails.push(w + ':' + JSON.stringify(m).slice(0, 150));
+      } else {
+        log(`[CF] sweep w=${w} docOverflow=${m.docOverflow} barOverflow=${m.barOverflow} nav=${m.navV} burger=${m.burV}`);
+      }
+    }
+    await page.setViewport({ width: 412, height: 915, isMobile: true, hasTouch: true });
+    await sleep(200);
+    check('CF', 'Chromium header responsive sweep 320-1920 (no overflow/overlap, burger-nav exclusive, tap targets)', sweepFails.length === 0, sweepFails.join(' | ').slice(0, 240));
+    const panelOK = await page.evaluate(async () => {
+      const btn = document.querySelector('header .mobile'), n = document.querySelector('header nav');
+      if (!btn || !n) return false;
+      let open = false;
+      for (let a = 0; a < 3 && !open; a++) {
+        if (!n.classList.contains('shown')) btn.click();
+        const t0 = Date.now();
+        while (Date.now() - t0 < 900) { if (n.classList.contains('shown')) { open = true; break; } await new Promise(r2 => setTimeout(r2, 100)); }
+      }
+      if (!open) return false;
+      const rect = n.getBoundingClientRect();
+      const itemsOK = [...n.querySelectorAll(':scope > *')].every(e => e.getBoundingClientRect().height >= 44);
+      const inside = rect.left >= 8 && rect.right <= window.innerWidth - 8 && rect.width >= 200 && rect.width <= 360;
+      btn.click();
+      return !!(open && itemsOK && inside);
+    }).catch(() => false);
+    check('CF', 'Chromium mobile menu panel fits viewport with 44px+ items', panelOK === true);
 
     // CTA placement (placement-only fix): preview link below primary+buy, centered, NOT inside primary button
     await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => (b.innerText || '').includes('پیش‌نمایش ۱۵ دقیقه‌ای')), { timeout: 10000 }).catch(() => {});

@@ -176,7 +176,7 @@ def main():
     if _gate_missing:
         log("FAILED: Telegram channel gate missing, NOT deploying")
         return 1
-    _hero_path = REPO / "doomplay" / "assets" / "hero-doom-v16.jpg"
+    _hero_path = REPO / "doomplay" / "assets" / "hero-doom-v17.jpg"
     _hb = _hero_path.read_bytes() if _hero_path.exists() else b""
     _hdims = None
     _hi = 2
@@ -195,7 +195,7 @@ def main():
             continue
         _hi += 2 + ((_hb[_hi + 2] << 8) | _hb[_hi + 3])
     log(f"hero v16 preflight dims={_hdims} bytes={len(_hb)}")
-    if _hdims != (736, 460) or not (100000 < len(_hb) < 190000):
+    if _hdims != (736, 600) or not (100000 < len(_hb) < 190000):
         log("FAILED: hero v16 image preflight, NOT deploying")
         return 1
 
@@ -284,7 +284,7 @@ def main():
         checks.append(ok)
         return ok
     check_absent("modal file removed (404)", urllib.parse.urljoin(base, "doomplay-update-modal.js"))
-    check("sw cache v16", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v16")
+    check("sw cache v17", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v17")
     check_absent("sw has no modal injection", urllib.parse.urljoin(base, "sw.js"), b"doomplay-update-modal", want_status=200)
     check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u14.js"), b"doomplay-update-modal", want_status=200)
     check("homepage", base, b"1kh4iistgevf_")
@@ -303,10 +303,10 @@ def main():
     check("landing chunk with-VPN badge text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u16.js"),
           "با فیلترشکن".encode("utf-8"))
     check("homepage SSR Polaris card text", base, "تیم پولاریس با همکاری".encode("utf-8"))
-    check("landing CSS sticky header (v16)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v16.css"), b"position:sticky")
-    check("hero v16 image served", urllib.parse.urljoin(base, "hero-doom-v16.jpg"), b"\xff\xd8\xff")
-    check("landing CSS v16 gold palette", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v16.css"), b"--green:#e9b44c")
-    check("landing CSS brand link (v16)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v16.css"), b".brand-link")
+    check("landing CSS sticky header (v17)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v17.css"), b"position:sticky")
+    check("hero v17 image served", urllib.parse.urljoin(base, "hero-doom-v17.jpg"), b"\xff\xd8\xff")
+    check("landing CSS v17 gold palette", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v17.css"), b"--green:#e9b44c")
+    check("landing CSS brand link (v17)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v17.css"), b".brand-link")
     check_absent("startup VPN banner text gone from landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u16.js"),
           "برای اتصال به سرویس، فیلترشکن را روشن کنید.".encode("utf-8"), want_status=200)
     check_absent("startup VPN banner text gone from homepage SSR", base,
