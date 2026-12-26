@@ -1,4 +1,4 @@
-const CACHE_NAME = "doomplay-public-shell-v13";
+const CACHE_NAME = "doomplay-public-shell-v14";
 const SHELL_URL = new URL("/", self.location.origin).href;
 const PUBLIC_ASSET = /^\/_next\/static\/.+\.(?:js|css|woff2)$/i;
 const PUBLIC_IMAGES = new Set([

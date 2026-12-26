@@ -155,6 +155,11 @@ def main():
             log(f"skipped binding {name} type={typ} (not in generated config)")
     log(f"vars preserved (names only): {sorted(vars_.keys())}")
     log(f"secret_text bindings not declared (preserved by Cloudflare): {skipped_secrets}")
+    _trig = result.get("triggers") if isinstance(result.get("triggers"), dict) else {}
+    crons = [str(c).strip() for c in (_trig.get("crons") or result.get("cron_triggers") or []) if str(c).strip()]
+    if not crons:
+        crons = ["* * * * *"]
+    log(f"cron triggers (expressions only): {crons}")
 
     # ---- build deploy dir in /tmp (generated toml with var values never enters repo) ----
     deploy = pathlib.Path(tempfile.mkdtemp(prefix="doomplay-deploy-"))
@@ -175,6 +180,7 @@ def main():
     if compat_flags:
         toml.append(f'compatibility_flags = {json.dumps(compat_flags)}')
     toml.append("workers_dev = true")
+    toml += ["", "[triggers]", f"crons = {json.dumps(crons)}"]
     toml.append("")
     toml.append("[vars]")
     for k in sorted(vars_):
@@ -250,17 +256,28 @@ def main():
         checks.append(ok)
         return ok
     check_absent("modal file removed (404)", urllib.parse.urljoin(base, "doomplay-update-modal.js"))
-    check("sw cache v13", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v13")
+    check("sw cache v14", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v14")
     check_absent("sw has no modal injection", urllib.parse.urljoin(base, "sw.js"), b"doomplay-update-modal", want_status=200)
-    check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u13.js"), b"doomplay-update-modal", want_status=200)
+    check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u14.js"), b"doomplay-update-modal", want_status=200)
     check("homepage", base, b"1kh4iistgevf_")
-    check("pages redirect in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u13.js"),
+    check("pages redirect in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
           b"llematl.github.io/Doom/")
-    check("cta preview placement in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u13.js"),
+    check("cta preview placement in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
           b'flexBasis:"100%"')
-    check("preview redirect to Pages player in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u13.js"),
+    check("preview redirect to Pages player in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
           b"?preview=1")
-    check_absent("landing chunk has no comparison image", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u13.js"),
+    check("single-room join redirects to Pages player in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
+          b"szr?.size")
+    check("landing chunk Polaris sample card text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
+          "تیم پولاریس با همکاری".encode("utf-8"))
+    check("landing chunk no-VPN badge text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
+          "بدون فیلترشکن".encode("utf-8"))
+    check("landing chunk with-VPN badge text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
+          "با فیلترشکن".encode("utf-8"))
+    check("homepage SSR Polaris card text", base, "تیم پولاریس با همکاری".encode("utf-8"))
+    check("player chunk single-room redirect to Pages", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u14.js"),
+          b"1==d.size")
+    check_absent("landing chunk has no comparison image", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u14.js"),
           b"quality-compare", want_status=200)
     for _fi in (1, 2, 3, 4):
         _local = REPO / "doomplay" / "assets" / "frames" / f"frame-{_fi}.jpg"
@@ -271,17 +288,17 @@ def main():
         log(f"verify sample frame {_fi} is new MarvelVerse photo: status={_stx} bytes={len(_body)} sha256match={bool(_want) and _got == _want} -> {'PASS' if _ok else 'FAIL'}")
         checks.append(_ok)
     check_absent("comparison image removed (404)", urllib.parse.urljoin(base, "frames/quality-compare.jpg"))
-    check("player chunk hevc part1 source", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u11.js"),
+    check("player chunk hevc part1 source", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u14.js"),
           b"movie-hevc-v1")
-    check("player chunk subtitle track", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u11.js"),
+    check("player chunk subtitle track", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u14.js"),
           b"/subtitles/Avengers.Doomsday.2026.fa.hevc-part1.vtt")
-    check("preview 15min duration cap in player chunk", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u11.js"),
+    check("preview 15min duration cap in player chunk", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u14.js"),
           b"Z(!i?900:")
-    check("preview end at 900 in player chunk", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u11.js"),
+    check("preview end at 900 in player chunk", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u14.js"),
           b"!i&&b>=900")
-    check("cross-origin audio guard in player chunk", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u11.js"),
+    check("cross-origin audio guard in player chunk", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u14.js"),
           b"new URL(cs).origin")
-    check("audio lab reset defaults in player chunk", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u11.js"),
+    check("audio lab reset defaults in player chunk", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u14.js"),
           b"(Z=aw(null)),_=!1")
     check("hevc part1 subtitle vtt", urllib.parse.urljoin(base, "subtitles/Avengers.Doomsday.2026.fa.hevc-part1.vtt"),
           b"WEBVTT")
