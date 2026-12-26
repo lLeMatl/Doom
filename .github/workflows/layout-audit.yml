@@ -1,5 +1,9 @@
 name: Layout audit with Chromium (screenshots)
 on:
+  push:
+    paths:
+      - "scripts/layout_audit.js"
+      - ".github/workflows/layout-audit.yml"
   workflow_dispatch:
     inputs:
       site_url:
