@@ -212,6 +212,36 @@ async function main() {
       return !inActions && !!inNav;
     }).catch(() => false);
     check('CF', 'Chromium support button absent from header bar (lives in nav/menu only)', supBarOK === true);
+    // Layout tidiness (v23): balanced samples grid, plans stack <=1024px, preview pill
+    await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => (b.innerText || '').includes('پیش‌نمایش ۱۵ دقیقه‌ای')), { timeout: 8000 }).catch(() => {});
+    const layoutFails = [];
+    for (const w of [1280, 1000, 412]) {
+      if (w === 412) await page.setViewport({ width: w, height: 915, isMobile: true, hasTouch: true });
+      else await page.setViewport({ width: w, height: 900 });
+      await sleep(180);
+      const lm = await page.evaluate(() => {
+        const rowsOf = (els) => { const tops = {}; els.forEach(e => { const tp = Math.round(e.getBoundingClientRect().top); tops[tp] = (tops[tp] || 0) + 1; }); return Object.values(tops).sort((a, b) => b - a); };
+        const sampleEls = [...document.querySelectorAll('.samples > a')];
+        const planEls = [...document.querySelectorAll('.plans .plan')];
+        const preview = [...document.querySelectorAll('.cta button')].find(e => !(e.classList || []).contains('primary'));
+        let pv = null;
+        if (preview) { const cs = getComputedStyle(preview); pv = { bg: cs.backgroundColor, bw: cs.borderTopWidth, td: cs.textDecorationLine, mt: parseFloat(cs.marginTop) || 0 }; }
+        return { vw: window.innerWidth, sampleRows: rowsOf(sampleEls), sampleN: sampleEls.length, planRows: rowsOf(planEls), planN: planEls.length, planW: planEls.length ? Math.round(planEls[0].getBoundingClientRect().width) : 0, pv };
+      }).catch(e => ({ err: String(e).slice(0, 100) }));
+      log(`[CF] layout w=${w} ${JSON.stringify(lm)}`);
+      if (!lm || lm.err || lm.sampleN !== 4 || lm.planN !== 3) layoutFails.push(w + ':bad ' + JSON.stringify(lm).slice(0, 140));
+      else {
+        const expSamples = w > 900 ? [4] : [2, 2];
+        if (JSON.stringify(lm.sampleRows) !== JSON.stringify(expSamples)) layoutFails.push(w + ':samples ' + JSON.stringify(lm.sampleRows));
+        const expPlans = w > 1024 ? [3] : [1, 1, 1];
+        if (JSON.stringify(lm.planRows) !== JSON.stringify(expPlans)) layoutFails.push(w + ':plans ' + JSON.stringify(lm.planRows));
+        if (w <= 1024 && lm.planW > 620) layoutFails.push(w + ':planW ' + lm.planW);
+      }
+      if (w === 412 && lm && lm.pv && !(lm.pv.bg !== 'rgba(0, 0, 0, 0)' && lm.pv.bw === '1px' && lm.pv.td === 'none' && lm.pv.mt >= 8)) layoutFails.push(w + ':preview-pill ' + JSON.stringify(lm.pv));
+    }
+    await page.setViewport({ width: 412, height: 915, isMobile: true, hasTouch: true });
+    await sleep(150);
+    check('CF', 'Chromium layout tidy (samples 4-across/2x2 balanced, plans stack <=1024px, preview link pill)', layoutFails.length === 0, layoutFails.join(' | ').slice(0, 240));
 
     // CTA placement (placement-only fix): preview link below primary+buy, centered, NOT inside primary button
     await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => (b.innerText || '').includes('پیش‌نمایش ۱۵ دقیقه‌ای')), { timeout: 10000 }).catch(() => {});
@@ -276,7 +306,7 @@ async function main() {
     check('CF', 'live player chunk has preview cap/sound guard/audio reset', !!(chunkHit && chunkHit.cap && chunkHit.end && chunkHit.guard && chunkHit.reset && chunkHit.single), JSON.stringify(chunkHit).slice(0, 200));
     const landHit = await page.evaluate(async () => {
       try {
-        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u19.js')).text();
+        const tx = await (await fetch('/_next/static/chunks/3-589jlx6ph24-u20.js')).text();
         return { polaris: tx.includes('تیم پولاریس با همکاری'), noVpn: tx.includes('بدون فیلترشکن'), withVpn: tx.includes('با فیلترشکن'), single: tx.includes('szr?.size'), bannerGone: !tx.includes('برای اتصال به سرویس، فیلترشکن را روشن کنید.'), headerA11y: tx.includes('aria-controls') && tx.includes('primary-nav') && tx.includes('brand-link') };
       } catch (e) { return { err: String(e).slice(0, 120) }; }
     }).catch(e => ({ err: String(e).slice(0, 120) }));

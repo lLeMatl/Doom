@@ -284,36 +284,36 @@ def main():
         checks.append(ok)
         return ok
     check_absent("modal file removed (404)", urllib.parse.urljoin(base, "doomplay-update-modal.js"))
-    check("sw cache v22", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v22")
+    check("sw cache v23", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v23")
     check_absent("sw has no modal injection", urllib.parse.urljoin(base, "sw.js"), b"doomplay-update-modal", want_status=200)
     check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u14.js"), b"doomplay-update-modal", want_status=200)
     check("homepage", base, b"1kh4iistgevf_")
-    check("pages redirect in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u19.js"),
+    check("pages redirect in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u20.js"),
           b"llematl.github.io/Doom/")
-    check("cta preview placement in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u19.js"),
+    check("cta preview placement in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u20.js"),
           b'flexBasis:"100%"')
-    check("preview redirect to Pages player in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u19.js"),
+    check("preview redirect to Pages player in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u20.js"),
           b"?preview=1")
-    check("single-room join redirects to Pages player in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u19.js"),
+    check("single-room join redirects to Pages player in landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u20.js"),
           b"szr?.size")
-    check("landing chunk Polaris sample card text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u19.js"),
+    check("landing chunk Polaris sample card text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u20.js"),
           "تیم پولاریس با همکاری".encode("utf-8"))
-    check("landing chunk no-VPN badge text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u19.js"),
+    check("landing chunk no-VPN badge text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u20.js"),
           "بدون فیلترشکن".encode("utf-8"))
-    check("landing chunk with-VPN badge text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u19.js"),
+    check("landing chunk with-VPN badge text", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u20.js"),
           "با فیلترشکن".encode("utf-8"))
     check("homepage SSR Polaris card text", base, "تیم پولاریس با همکاری".encode("utf-8"))
-    check("landing CSS sticky header (v22)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v22.css"), b"position:sticky")
+    check("landing CSS sticky header (v23)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v23.css"), b"position:sticky")
     check("hero v17 image served", urllib.parse.urljoin(base, "hero-doom-v17.jpg"), b"\xff\xd8\xff")
-    check("landing CSS v22 green/gold palette", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v22.css"), b"--green:#3cb179")
-    check("landing CSS brand link (v22)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v22.css"), b".brand-link")
-    check_absent("startup VPN banner text gone from landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u19.js"),
+    check("landing CSS v23 green/gold palette", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v23.css"), b"--green:#3cb179")
+    check("landing CSS brand link (v23)", urllib.parse.urljoin(base, "_next/static/chunks/1gcuxgtvs5-ao-v23.css"), b".brand-link")
+    check_absent("startup VPN banner text gone from landing chunk", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u20.js"),
           "برای اتصال به سرویس، فیلترشکن را روشن کنید.".encode("utf-8"), want_status=200)
     check_absent("startup VPN banner text gone from homepage SSR", base,
           "برای اتصال به سرویس، فیلترشکن را روشن کنید.".encode("utf-8"), want_status=200)
     check("player chunk single-room redirect to Pages", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1-u14.js"),
           b"1==d.size")
-    check_absent("landing chunk has no comparison image", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u19.js"),
+    check_absent("landing chunk has no comparison image", urllib.parse.urljoin(base, "_next/static/chunks/3-589jlx6ph24-u20.js"),
           b"quality-compare", want_status=200)
     for _fi in (1, 2, 3, 4):
         _local = REPO / "doomplay" / "assets" / "frames" / f"frame-{_fi}.jpg"
