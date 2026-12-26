@@ -20,21 +20,21 @@
   .bigplay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.32);border:none;cursor:pointer;z-index:4;width:100%;height:100%}
   .bigplay span{width:88px;height:88px;border-radius:50%;background:rgba(0,0,0,.55);border:2px solid #00e5a0;color:#fff;display:flex;align-items:center;justify-content:center}
   .bigplay svg{width:40px;height:40px;fill:#fff;margin-right:-4px}
-  .bottom{padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:#000;z-index:5}
-  #seek{width:100%;appearance:none;-webkit-appearance:none;height:6px;border-radius:99px;background:#3a3a3a;outline:none;margin:4px 0 10px;cursor:pointer}
+  .bottom{padding:8px 16px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to top,#000 55%,rgba(0,0,0,.82));border-top:1px solid rgba(255,255,255,.07);z-index:5}
+  #seek{width:100%;direction:ltr;appearance:none;-webkit-appearance:none;height:6px;border-radius:99px;background:#3a3a3a;outline:none;margin:4px 0 10px;cursor:pointer}
   #seek::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#00e5a0;border:2px solid #00b37e;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.6)}
   #seek::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#00e5a0;border:2px solid #00b37e;cursor:pointer}
-  .row{display:flex;align-items:center;gap:6px;direction:ltr}
+  .row{display:flex;align-items:center;gap:4px;direction:ltr}
   .cbtn{width:44px;height:44px;border-radius:12px;border:none;background:transparent;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
   .cbtn:hover{background:rgba(255,255,255,.1)}
   .cbtn svg{width:26px;height:26px;fill:#fff}
   .cbtn .ten{font-size:9px;fill:#fff}
   .cbtn.active svg{fill:#00e5a0}
   #time{color:#d4d4d4;font-size:13px;direction:ltr;margin:0 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
-  .spacer{flex:1}
-  #vol{width:64px;accent-color:#00e5a0}
+  .spacer{flex:1;min-width:0}
+  #vol{width:64px;direction:ltr;accent-color:#00e5a0}
   .settings{position:relative}
-  .menu{position:absolute;bottom:56px;right:0;background:#141414;border:1px solid #2c2c2c;border-radius:14px;padding:12px;min-width:230px;display:none;z-index:30;box-shadow:0 10px 40px rgba(0,0,0,.7)}
+  .menu{position:absolute;bottom:56px;right:0;max-width:calc(100vw - 24px);background:#141414;border:1px solid #2c2c2c;border-radius:14px;padding:12px;min-width:230px;display:none;z-index:30;box-shadow:0 10px 40px rgba(0,0,0,.7)}
   .menu.open{display:block}
   .menu h4{margin:2px 0 8px;font-size:13px;color:#9ca3af;font-weight:600}
   .menu .opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
@@ -101,7 +101,25 @@
   .meters .bar{height:4px;background:#1f2937;border-radius:99px;margin-top:6px;overflow:hidden}
   .meters .bar i{display:block;height:100%;width:0%;background:#00e5a0;border-radius:99px}
   .lab-note{font-size:12px;color:#7fb8a4;margin-top:10px}
-  @media (max-width:560px){ #vol{display:none} .presets button b{font-size:14px} .lab-title{font-size:17px} }
+  @media (max-width:640px){
+    #vol{display:none}
+    .bottom{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+    .row{flex-wrap:wrap}
+    #time{order:-1;flex:1 1 100%;text-align:right;margin:0 2px 2px;font-size:12px}
+    .presets button b{font-size:14px}
+    .lab-title{font-size:17px}
+  }
+  @media (max-width:400px){ .cbtn{width:38px;height:38px} .cbtn svg{width:23px;height:23px} }
+  /* Preview end overlay + mode buttons */
+  .preview-end{display:none;position:absolute;inset:0;align-items:center;justify-content:center;background:rgba(0,0,0,.7);z-index:18;padding:16px}
+  .preview-end.open{display:flex}
+  .preview-end .card{background:#101613;border:1px solid #22352c;border-radius:20px;max-width:440px;width:100%;padding:24px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.8)}
+  .preview-end h2{margin:0 0 8px;color:#fff;font-size:19px}
+  .preview-end p{margin:0;color:#d1d5db;font-size:14px;line-height:1.9}
+  .preview-end .rowbtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+  .preview-end .rowbtns a,.preview-end .rowbtns button{border-radius:999px;padding:11px 22px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;text-decoration:none}
+  .preview-end .rowbtns a{background:#00c98a;color:#03251a;border:none}
+  .preview-end .rowbtns button{background:transparent;color:#00e5a0;border:1px solid #00c98a}
 </style>
 </head>
 <body>
@@ -113,8 +131,19 @@
 
     <div class="topbar">
       <button class="iconbtn" id="closeBtn" type="button" aria-label="بستن">✕</button>
-      <div class="title">تماشای رایگان</div>
+      <div class="title" id="topTitle">تماشای رایگان</div>
       <div style="width:42px"></div>
+    </div>
+
+    <div class="preview-end" id="previewEnd">
+      <div class="card">
+        <h2>پایان تماشای رایگان</h2>
+        <p>۱۵ دقیقهٔ اول را دیدید. برای ادامهٔ فیلم بلیت تهیه کنید.</p>
+        <div class="rowbtns">
+          <a href="https://doomplay.altiora-ir.workers.dev/#rooms">خرید بلیت و ادامه</a>
+          <button type="button" id="previewFullBtn">تماشای کامل فیلم</button>
+        </div>
+      </div>
     </div>
 
     <button class="bigplay" id="bigPlay" type="button" aria-label="پخش">
@@ -243,6 +272,10 @@
           </div>
           <h4>زیرنویس فارسی</h4>
           <div class="rowline"><span id="subState">روشن</span><button type="button" id="subToggle">تغییر</button></div>
+          <h4>حالت تماشا</h4>
+          <div class="opts" id="modeOpts">
+            <button type="button" data-mode="full" class="on">تماشای کامل فیلم</button><button type="button" data-mode="preview">پیش‌نمایش ۱۵ دقیقه‌ای</button>
+          </div>
           <h4>کیفیت</h4>
           <div class="hint">HEVC ‏1080p — بهینه برای گوشی‌های ضعیف، بدون افت کیفیت محسوس</div>
         </div>
@@ -271,17 +304,28 @@
   var pp = document.getElementById('pp'), ppIcon = document.getElementById('ppIcon');
   var big = document.getElementById('bigPlay'), errBox = document.getElementById('err');
   var part = 1, subsOn = true, started = false, pendingStart = null, wasPlayingBeforeLab = false;
+  var PREVIEW_LIMIT = 900, previewMode = false;
+  var topTitle = document.getElementById('topTitle');
+  var previewEnd = document.getElementById('previewEnd');
+  function effMax() { return previewMode ? PREVIEW_LIMIT : TOTAL; }
 
   var startAt = 0;
   try {
     var q = new URLSearchParams(location.search);
     startAt = parseFloat(q.get('start') || '0') || 0;
+    previewMode = (q.get('preview') === '1' || q.get('mode') === 'preview');
     if (!startAt) {
       var saved = parseFloat(localStorage.getItem('dp-hevc-pos') || '0');
       if (saved > 10 && saved < TOTAL - 30) startAt = saved;
     }
   } catch (e) {}
-  seek.max = TOTAL;
+  seek.max = previewMode ? PREVIEW_LIMIT : TOTAL;
+  if (previewMode) {
+    topTitle.textContent = 'پیش‌نمایش ۱۵ دقیقه‌ای';
+    if (startAt > PREVIEW_LIMIT) startAt = PREVIEW_LIMIT;
+    var mb = document.querySelectorAll('#modeOpts button');
+    for (var mi = 0; mi < mb.length; mi++) mb[mi].classList.toggle('on', mb[mi].getAttribute('data-mode') === 'preview');
+  }
 
   function fmt(s) {
     s = Math.max(0, Math.floor(s || 0));
@@ -306,13 +350,14 @@
     else pendingStart = s;
   }
   function paintSeek() {
-    var pct = TOTAL > 0 ? (parseFloat(seek.value) / TOTAL) * 100 : 0;
+    var mx = parseFloat(seek.max) || TOTAL;
+    var pct = mx > 0 ? (parseFloat(seek.value) / mx) * 100 : 0;
     seek.style.background = 'linear-gradient(to right,#00e5a0 ' + pct + '%,#3a3a3a ' + pct + '%)';
   }
   function updateUI() {
     var g = globalTime();
     if (document.activeElement !== seek) seek.value = g;
-    timeEl.textContent = fmt(g) + ' / ' + fmt(TOTAL);
+    timeEl.textContent = fmt(Math.min(g, effMax())) + ' / ' + fmt(effMax());
     paintSeek();
   }
   function savePos() { try { localStorage.setItem('dp-hevc-pos', String(Math.floor(globalTime()))); } catch (e) {} }
@@ -322,7 +367,10 @@
     if (pendingStart != null) { var s = pendingStart; pendingStart = null; try { v.currentTime = s; } catch (e) {} }
     updateUI();
   });
-  v.addEventListener('timeupdate', updateUI);
+  v.addEventListener('timeupdate', function () {
+    updateUI();
+    if (previewMode && globalTime() >= PREVIEW_LIMIT) { v.pause(); previewEnd.classList.add('open'); }
+  });
   v.addEventListener('ended', function () {
     if (part === 1) { goPart(2); play(); }
     else { big.style.display = 'flex'; }
@@ -346,7 +394,7 @@
   document.getElementById('back10').addEventListener('click', function () { seekTo(globalTime() - 10); });
   document.getElementById('fwd10').addEventListener('click', function () { seekTo(globalTime() + 10); });
   function seekTo(g) {
-    g = Math.max(0, Math.min(TOTAL - 0.5, g));
+    g = Math.max(0, Math.min(effMax() - 0.5, g));
     if (g > DUR1) {
       if (part !== 2) { pendingStart = g - DUR1; goPart(2); }
       else { pendingStart = null; try { v.currentTime = g - DUR1; } catch (e) {} }
@@ -386,6 +434,28 @@
     subsOn = !subsOn;
     subState.textContent = subsOn ? 'روشن' : 'خاموش';
     applySubMode();
+  });
+
+  function setPreviewMode(on) {
+    previewMode = on;
+    seek.max = on ? PREVIEW_LIMIT : TOTAL;
+    topTitle.textContent = on ? 'پیش‌نمایش ۱۵ دقیقه‌ای' : 'تماشای رایگان';
+    var bs = document.querySelectorAll('#modeOpts button');
+    for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].getAttribute('data-mode') === (on ? 'preview' : 'full'));
+    if (on) {
+      if (globalTime() > PREVIEW_LIMIT - 1) seekTo(PREVIEW_LIMIT - 1);
+      previewEnd.classList.remove('open');
+    }
+    updateUI();
+  }
+  document.getElementById('modeOpts').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mode]'); if (!b) return;
+    setPreviewMode(b.getAttribute('data-mode') === 'preview');
+  });
+  document.getElementById('previewFullBtn').addEventListener('click', function () {
+    previewEnd.classList.remove('open');
+    setPreviewMode(false);
+    play();
   });
 
   /* ---------- WebAudio EQ (only when release assets are CORS-readable) ---------- */
@@ -624,6 +694,7 @@
   document.getElementById('startBtn').addEventListener('click', function () {
     document.getElementById('notice').style.display = 'none';
     started = true;
+    v.muted = false; if (!(v.volume > 0)) v.volume = 1;
     if (startAt > 0) applyStart(startAt);
     tryInitAudio();
     play();

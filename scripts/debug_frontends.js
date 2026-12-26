@@ -121,6 +121,42 @@ async function main() {
     if (!clickedPrev || !pinfo || !pinfo.src) check('CF', '15-min preview opens player', false, JSON.stringify(pinfo).slice(0, 200));
     else if (!hevcSupported) check('CF', '15-min preview opens player (HEVC decode unsupported on Linux Chrome = WARN expected)', 'WARN', 'src=' + pinfo.src.slice(0, 120) + ' err=' + JSON.stringify(pinfo.err));
     else check('CF', '15-min preview opens player', pinfo.src.includes('movie-hevc-v1') || pinfo.src.includes('part1'), pinfo.src.slice(0, 140));
+    // Preview duration display must be 00:15:00 (not full part1 01:10:41)
+    const disp = await page.evaluate(() => {
+      const spans = [...document.querySelectorAll('.bottom span')];
+      const t = spans.map(s => s.innerText || '').find(x => x.includes('/')) || '';
+      return { text: t.trim() };
+    }).catch(e => ({ err: String(e).slice(0, 120) }));
+    log(`[CF] preview time display: ${JSON.stringify(disp)}`);
+    check('CF', 'preview displays 15:00 total (not 1:10:41)', !!disp && (disp.text || '').includes('00:15:00'), JSON.stringify(disp).slice(0, 200));
+    // Sound guard: player chunk must contain cross-origin WebAudio guard
+    const guardHit = await page.evaluate(async () => {
+      const res = performance.getEntriesByType('resource').map(r => r.name).find(n => n.includes('3dpdgfvfmo3'));
+      if (!res) return 'no-player-resource';
+      try { const tx = await (await fetch(res)).text(); return tx.includes('new URL(cs).origin') ? 'guard-present' : 'guard-missing'; } catch (e) { return 'fetch-err'; }
+    }).catch(() => 'eval-err');
+    log(`[CF] WebAudio cross-origin guard: ${guardHit}`);
+    check('CF', 'cross-origin WebAudio guard present (sound not silenced)', guardHit === 'guard-present', String(guardHit));
+    // Preview-end enforcement simulation (seek near 900; PASS only if ended overlay shows, WARN if Linux HEVC inconclusive)
+    let enf = 'WARN';
+    try {
+      await page.evaluate(async () => {
+        const v = document.querySelector('video');
+        if (!v) return;
+        try { v.currentTime = 898; } catch (e) {}
+        if (v.paused) { try { await v.play(); } catch (e) {} }
+      });
+      await sleep(3000);
+      const after = await page.evaluate(() => {
+        const v = document.querySelector('video');
+        return { t: v ? v.currentTime : null, paused: v ? v.paused : null, endedShown: (document.body.innerText || '').includes('پایان تماشای رایگان') };
+      });
+      log(`[CF] preview-end simulation after: ${JSON.stringify(after)}`);
+      if (after && after.endedShown) enf = true;
+      else if (after && after.t >= 900) enf = false;
+      else enf = 'WARN';
+    } catch (e) { log(`[CF] preview-end simulation error: ${String(e).slice(0, 160)}`); }
+    check('CF', 'preview stops at 15:00 with پایان تماشای رایگان', enf, 'seek-simulation (WARN=HEVC seek/play inconclusive on Linux)');
     await page.close();
 
     log(`[CF] console errors/warnings: ${store.console.length} ${JSON.stringify(store.console.slice(0, 6))}`);
@@ -175,7 +211,21 @@ async function main() {
     if (!hevcSup) check('Pages', 'playback attempt after VPN notice (HEVC unsupported on Linux Chrome = WARN expected)', 'WARN', `canPlay="" readyState=${pstate && pstate.readyState} err=${pstate && pstate.errCode}`);
     else check('Pages', 'playback starts after VPN notice', pstate && (pstate.readyState >= 2 || !pstate.paused), JSON.stringify(pstate).slice(0, 200));
 
-    // Audio Lab interactions
+    // Bottom controls fit + seek direction + unmuted audio
+    const fit = await page.evaluate(() => {
+      const vw = window.innerWidth;
+      const els = [...document.querySelectorAll('.cbtn, #seek')];
+      const bad = els.filter(el => { const b = el.getBoundingClientRect(); return b.width > 0 && (b.right > vw + 1 || b.left < -1); }).map(el => el.id || el.className);
+      const seekEl = document.getElementById('seek');
+      const vv = document.getElementById('v');
+      return { vw, bad, seekDir: seekEl ? getComputedStyle(seekEl).direction : null, muted: vv ? vv.muted : null, volume: vv ? vv.volume : null };
+    }).catch(e => ({ err: String(e).slice(0, 120) }));
+    log(`[Pages] controls fit: ${JSON.stringify(fit)}`);
+    check('Pages', 'bottom controls fit viewport (no clipped buttons)', !!fit && Array.isArray(fit.bad) && fit.bad.length === 0, JSON.stringify(fit).slice(0, 220));
+    check('Pages', 'seek bar LTR (thumb starts at 0)', !!fit && fit.seekDir === 'ltr', String(fit && fit.seekDir));
+    check('Pages', 'audio unmuted (direct media element)', !!fit && fit.muted === false && fit.volume > 0, `muted=${fit && fit.muted} vol=${fit && fit.volume}`);
+
+    // Audio Lab interactions    // Audio Lab interactions
     const labOpened = await page.evaluate(() => { const b = document.getElementById('eqBtn'); if (b) { b.click(); return true; } return false; }).catch(() => false);
     await sleep(800);
     const lab1 = await page.evaluate(() => ({
@@ -224,6 +274,19 @@ async function main() {
     }).catch(e => ({ err: String(e).slice(0, 160) }));
     log(`[Pages] settings gear: ${JSON.stringify(gear)}`);
     check('Pages', 'settings menu opens + speed 1.5x applies', gear && gear.open === true && gear.rate === 1.5, JSON.stringify(gear).slice(0, 160));
+
+    // Preview mode (?preview=1): 00:15:00 display, seek max 900, title, settings toggle
+    await page.goto('https://llematl.github.io/Doom/?preview=1', { waitUntil: 'networkidle2', timeout: 60000 }).catch(() => {});
+    await sleep(1500);
+    const pv = await page.evaluate(() => ({
+      time: document.getElementById('time')?.innerText,
+      seekMax: document.getElementById('seek')?.max,
+      title: document.getElementById('topTitle')?.innerText,
+      hasModeBtn: [...document.querySelectorAll('#modeOpts button')].some(b => (b.innerText || '').includes('پیش‌نمایش ۱۵ دقیقه‌ای')),
+    })).catch(e => ({ err: String(e).slice(0, 120) }));
+    log(`[Pages] preview mode: ${JSON.stringify(pv)}`);
+    check('Pages', 'preview mode shows 00:15:00 + seek max 900', !!pv && (pv.time || '').includes('00:15:00') && String(pv.seekMax) === '900', JSON.stringify(pv).slice(0, 220));
+    check('Pages', 'preview toggle in settings + preview title', !!pv && pv.hasModeBtn === true && (pv.title || '').includes('پیش‌نمایش'), JSON.stringify(pv).slice(0, 160));
 
     log(`[Pages] console errors/warnings: ${store.console.length} ${JSON.stringify(store.console.slice(0, 6))}`);
     log(`[Pages] pageerrors: ${store.pageErrors.length} ${JSON.stringify(store.pageErrors.slice(0, 5))}`);
