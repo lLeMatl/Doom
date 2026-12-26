@@ -57,9 +57,9 @@ site before this modal is deployed there will overwrite that loader chunk —
 re-apply it after any re-import.
 **Deployed live:** merged to `main` (PR #12) and deployed to the Cloudflare
 Worker `doomplay` on 2026-12-26 via `../scripts/deploy_doomplay.py`
-(wrangler dry-run gated; versions `850064a2…`, `24b8e838…`, then v3 modal `ed160585…` current (entry chunk renamed to `1kh4iistgevf_-u4.js` to bust returning-visitor caches; SW v3)).
+(wrangler dry-run gated; versions `850064a2…`, `24b8e838…`, v3 `ed160585…`, then v4 minimal modal `24c46be6…` current (entry chunk renamed `-u3` -> `-u4.js` to bust returning-visitor caches; SW v4)).
 Live verification passed: `/doomplay-update-modal.js` 200 with the update
-link + title, entry chunk contains the loader, `sw.js` is v2, homepage 200;
+link + title, entry chunk contains the loader, `sw.js` is v4, homepage 200;
 post-deploy settings still show 17 bindings incl. all 5 `secret_text` names.
 
 Runtime downloads that are **not** site assets (fetched by the browser from
