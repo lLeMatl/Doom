@@ -139,8 +139,14 @@ def do_quarter():
     return 0
 
 def ts_to_sec(s):
-    h, m, rest = s.split(":"); sec, ms = rest.split(".")
-    return int(h)*3600 + int(m)*60 + int(sec) + int(ms)/1000.0
+    # accepts both HH:MM:SS.mmm and MM:SS.mmm (ffmpeg webvtt uses MM:SS under 1h)
+    parts = s.split(":")
+    if len(parts) == 3:
+        h, m, rest = parts; hours = int(h)
+    else:
+        m, rest = parts; hours = 0
+    sec, ms = rest.split(".")
+    return hours*3600 + int(m)*60 + int(sec) + int(ms)/1000.0
 
 def sec_to_ts(x):
     x = max(0.0, x)
@@ -152,13 +158,14 @@ def shift_subtitles(vtt_path, part1dur, out1, out2):
     blocks = re.split(r"\n\s*\n", text.strip())
     head = blocks[0] if blocks and blocks[0].startswith("WEBVTT") else "WEBVTT"
     cues = blocks[1:] if blocks and blocks[0].startswith("WEBVTT") else blocks
-    pat = re.compile(r"^(\d{2}:\d{2}:\d{2}\.\d{3})\s+-->\s+(\d{2}:\d{2}:\d{2}\.\d{3})(.*)$", re.M)
+    pat = re.compile(r"^(?:\d{2}:)?\d{2}:\d{2}\.\d{3}\s+-->\s+(?:\d{2}:)?\d{2}:\d{2}\.\d{3}(.*)$", re.M)
     p1, p2 = [head], [head]
     for b in cues:
         m = pat.search(b)
         if not m: continue
-        st, en = ts_to_sec(m.group(1)), ts_to_sec(m.group(2))
-        tail = m.group(3) or ""
+        _ts = re.findall(r"(?:\d{2}:)?\d{2}:\d{2}\.\d{3}", m.group(0))
+        st, en = ts_to_sec(_ts[0]), ts_to_sec(_ts[1])
+        tail = m.group(1) or ""
         if st < part1dur:
             nb = pat.sub(f"{sec_to_ts(st)} --> {sec_to_ts(min(en, part1dur))}{tail}", b, count=1)
             p1.append(nb)
