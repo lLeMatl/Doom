@@ -17,7 +17,7 @@ jobs:
           CLOUDFLARE_ID: ${{ secrets.CLOUDFLARE_ID }}
           CLOUDFLARE_API_TOKENS: ${{ secrets.CLOUDFLARE_API_TOKENS }}
         run: python3 scripts/deploy_doomplay.py
-      - name: Post summary as issue (sanitized: binding names only, no values)
+      - name: Post summary as issue (sanitized - binding names only, no values)
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}
