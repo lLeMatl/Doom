@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>دووم پلی — تماشای فیلم (HEVC)</title>
+<meta name="description" content="پخش آنلاین فیلم Avengers: Doomsday با کدک HEVC؛ روان حتی روی گوشی‌های ضعیف، بدون افت کیفیت محسوس. برای پخش بهتر فیلترشکن را خاموش کنید.">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0a0a0a;color:#e5e5e5;font-family:Tahoma,'Segoe UI',system-ui,sans-serif;line-height:1.9}
+  header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;max-width:1120px;margin:0 auto}
+  .logo{font-size:22px;font-weight:800;color:#fff}
+  .logo span{color:#e50914}
+  header a{color:#9ca3af;text-decoration:none;font-size:14px}
+  header a:hover{color:#fff}
+  main{max-width:1120px;margin:0 auto;padding:0 16px 40px}
+  .notice{background:#171717;border:1px solid #2a2a2a;border-radius:16px;padding:22px;text-align:center;margin:8px 0 18px}
+  .notice h1{font-size:20px;margin:0 0 10px;color:#fff}
+  .notice p{margin:6px 0;color:#d4d4d4}
+  .notice .vpn{color:#fbbf24;font-weight:700}
+  .notice button{margin-top:14px;background:#e50914;color:#fff;border:none;border-radius:999px;padding:12px 34px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit}
+  .notice button:hover{background:#f6121d}
+  .wrap{position:relative;background:#000;border-radius:16px;overflow:hidden;border:1px solid #222}
+  video{width:100%;aspect-ratio:16/9;display:block;background:#000}
+  .bigplay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.35);cursor:pointer;border:none;width:100%}
+  .bigplay span{width:84px;height:84px;border-radius:50%;background:rgba(229,9,20,.92);color:#fff;font-size:34px;display:flex;align-items:center;justify-content:center}
+  .controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;background:#111}
+  .controls button,.controls select{background:#262626;color:#e5e5e5;border:1px solid #333;border-radius:999px;padding:8px 16px;cursor:pointer;font-family:inherit;font-size:14px}
+  .controls button:hover{background:#333}
+  #seek{flex:1 1 220px;accent-color:#e50914;height:6px}
+  #time{font-size:13px;color:#a3a3a3;direction:ltr;min-width:128px;text-align:center}
+  .err{display:none;background:#3b1113;border:1px solid #7f1d1d;border-radius:12px;padding:14px 18px;margin-top:14px;color:#fecaca}
+  .notes{background:#141414;border:1px solid #262626;border-radius:16px;padding:18px 22px;margin-top:18px;font-size:15px}
+  .notes a{color:#f87171}
+  .badge{display:inline-block;background:#14532d;color:#bbf7d0;border-radius:999px;padding:2px 14px;font-size:13px;margin:4px 0}
+  footer{max-width:1120px;margin:0 auto;padding:0 20px 30px;color:#737373;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">دووم<span>پلی</span></div>
+  <a href="https://doomplay.altiora-ir.workers.dev/">بازگشت به سایت دووم پلی</a>
+</header>
+<main>
+  <section class="notice" id="notice">
+    <h1>قبل از شروع پخش</h1>
+    <p class="vpn">برای پخش سریع و بدون اختلال، لطفاً فیلترشکن (VPN) خود را خاموش کنید.</p>
+    <p>این نسخه با کدک <b>HEVC</b> بهینه شده تا حتی روی <b>گوشی‌های ضعیف</b> هم روان پخش شود — با شتاب‌دهنده سخت‌افزاری خود گوشی و <b>بدون افت کیفیت محسوس</b> تصویر.</p>
+    <button id="startBtn" type="button">متوجه شدم، شروع پخش</button>
+  </section>
+
+  <div class="wrap" id="wrap">
+    <video id="v" playsinline preload="metadata"
+           poster="https://doomplay.altiora-ir.workers.dev/hero-doom.jpg">
+      <track id="trk" kind="subtitles" label="فارسی" srcLang="fa" default
+             src="docs/subtitles/Avengers.Doomsday.2026.fa.hevc-part1.vtt">
+    </video>
+    <button class="bigplay" id="bigPlay" type="button" aria-label="پخش"><span>▶</span></button>
+  </div>
+
+  <div class="controls">
+    <button id="pp" type="button">▶ پخش</button>
+    <input id="seek" type="range" min="0" max="8484" step="0.1" value="0" aria-label="زمان فیلم">
+    <span id="time">0:00:00 / 2:21:24</span>
+    <button id="subBtn" type="button">زیرنویس: روشن</button>
+    <select id="speed" aria-label="سرعت پخش">
+      <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
+      <option value="1" selected>1×</option><option value="1.25">1.25×</option>
+      <option value="1.5">1.5×</option><option value="2">2×</option>
+    </select>
+    <button id="fs" type="button">تمام‌صفحه</button>
+  </div>
+
+  <div class="err" id="err">
+    پخش فیلم با خطا مواجه شد. اگر فیلترشکن روشن است آن را خاموش کنید و دوباره تلاش کنید.
+    در صورت تداوم مشکل می‌توانید
+    <a href="https://s31.uupload.ir/files/marvelversepolaris/Avengers.Doomsday.2026.1080p.AV1.MarvelVerse.Final%20(4).mkv?play">نسخه MKV فیلم</a>
+    را امتحان کنید.
+  </div>
+
+  <section class="notes">
+    <span class="badge">بهینه برای گوشی‌های ضعیف</span>
+    <p>این نسخه با کدک HEVC و کیفیت بالا (بدون افت کیفیت محسوس نسبت به فایل اصلی) آماده شده تا روی گوشی‌های ضعیف هم با تکیه بر شتاب‌دهنده سخت‌افزاری پردازنده و بدون لگ پخش شود. فیلم در دو پارت پشت سر هم پخش می‌شود و زیرنویس فارسی به‌صورت خودکار روشن است.</p>
+    <p>پیش‌نمایش رایگان ۱۵ دقیقه‌ای، خرید بلیت و اتاق‌های دونفره/چهارنفره در <a href="https://doomplay.altiora-ir.workers.dev/">سایت اصلی دووم پلی</a> قرار دارد.</p>
+  </section>
+</main>
+<footer>دووم پلی — پخش آنلاین فیلم Avengers: Doomsday (2026) با زیرنویس فارسی</footer>
+
+<script>
+(function(){
+  "use strict";
+  var P1 = "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part1.mp4";
+  var P2 = "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part2.mp4";
+  var U1 = "docs/subtitles/Avengers.Doomsday.2026.fa.hevc-part1.vtt";
+  var U2 = "docs/subtitles/Avengers.Doomsday.2026.fa.hevc-part2.vtt";
+  var DUR1 = 4241.567, TOTAL = 8484.148;
+  var v = document.getElementById('v'), trk = document.getElementById('trk');
+  var seek = document.getElementById('seek'), timeEl = document.getElementById('time');
+  var pp = document.getElementById('pp'), big = document.getElementById('bigPlay');
+  var subBtn = document.getElementById('subBtn'), errBox = document.getElementById('err');
+  var part = 1, subsOn = true, started = false, pendingStart = null;
+  seek.max = TOTAL;
+
+  var startAt = 0;
+  try {
+    var q = new URLSearchParams(location.search);
+    startAt = parseFloat(q.get('start') || '0') || 0;
+    if (!startAt) {
+      var saved = parseFloat(localStorage.getItem('dp-hevc-pos') || '0');
+      if (saved > 10 && saved < TOTAL - 30) startAt = saved;
+    }
+  } catch (e) {}
+
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s || 0));
+    var h = Math.floor(s / 3600), m = Math.floor((s - h * 3600) / 60), x = s - h * 3600 - m * 60;
+    function p(n) { return (n < 10 ? '0' : '') + n; }
+    return h + ':' + p(m) + ':' + p(x);
+  }
+  function globalTime() { return (part === 2 ? DUR1 : 0) + (v.currentTime || 0); }
+  function applySubMode() { try { if (trk.track) trk.track.mode = subsOn ? 'showing' : 'hidden'; } catch (e) {} }
+  function goPart(n) {
+    part = n;
+    v.src = n === 2 ? P2 : P1;
+    trk.setAttribute('src', n === 2 ? U2 : U1);
+    applySubMode();
+    v.load();
+  }
+  function applyStart(s) {
+    if (s > DUR1 + 1) { pendingStart = s - DUR1; if (part !== 2) goPart(2); }
+    else pendingStart = s;
+  }
+  function updateUI() {
+    var g = globalTime();
+    if (document.activeElement !== seek) seek.value = g;
+    timeEl.textContent = fmt(g) + ' / ' + fmt(TOTAL);
+  }
+  function play() { var pr = v.play(); if (pr && pr.catch) pr.catch(function(){ showErr(); }); }
+  function showErr() { errBox.style.display = 'block'; }
+
+  v.src = P1;
+  v.addEventListener('loadedmetadata', function () {
+    if (pendingStart != null) { var s = pendingStart; pendingStart = null; try { v.currentTime = s; } catch (e) {} }
+    updateUI();
+  });
+  v.addEventListener('timeupdate', updateUI);
+  v.addEventListener('ended', function () {
+    if (part === 1) { goPart(2); play(); }
+    else { pp.textContent = '▶ پخش دوباره'; big.style.display = 'flex'; }
+  });
+  v.addEventListener('play', function () { pp.textContent = '⏸ مکث'; big.style.display = 'none'; applySubMode(); });
+  v.addEventListener('pause', function () { pp.textContent = '▶ پخش'; big.style.display = 'flex'; savePos(); });
+  v.addEventListener('error', function () { if (started && v.error) showErr(); }, true);
+  trk.addEventListener('load', applySubMode);
+
+  function toggle() { if (v.paused) play(); else v.pause(); }
+  pp.addEventListener('click', toggle);
+  big.addEventListener('click', toggle);
+  seek.addEventListener('input', function () {
+    var g = parseFloat(seek.value) || 0, local;
+    if (g > DUR1) { local = g - DUR1; if (part !== 2) { pendingStart = local; goPart(2); } }
+    else { local = g; if (part !== 1) { pendingStart = local; goPart(1); } }
+    if (pendingStart == null) { try { v.currentTime = local; } catch (e) {} }
+    updateUI();
+  });
+  subBtn.addEventListener('click', function () {
+    subsOn = !subsOn;
+    subBtn.textContent = subsOn ? 'زیرنویس: روشن' : 'زیرنویس: خاموش';
+    applySubMode();
+  });
+  document.getElementById('speed').addEventListener('change', function (e) { v.playbackRate = parseFloat(e.target.value) || 1; });
+  document.getElementById('fs').addEventListener('click', function () {
+    var w = document.getElementById('wrap');
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (w.requestFullscreen) w.requestFullscreen();
+    else if (v.requestFullscreen) v.requestFullscreen();
+  });
+  function savePos() { try { localStorage.setItem('dp-hevc-pos', String(Math.floor(globalTime()))); } catch (e) {} }
+  setInterval(function () { if (!v.paused) savePos(); }, 5000);
+
+  document.getElementById('startBtn').addEventListener('click', function () {
+    document.getElementById('notice').style.display = 'none';
+    started = true;
+    if (startAt > 0) applyStart(startAt);
+    play();
+  });
+  updateUI();
+})();
+</script>
+</body>
+</html>
