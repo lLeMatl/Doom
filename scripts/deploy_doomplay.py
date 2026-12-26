@@ -271,6 +271,8 @@ def main():
             hstatus = r.status
         hfile = pathlib.Path(tempfile.mkdtemp(prefix="hevcprobe-")) / "part1_head.mp4"
         hfile.write_bytes(head)
+        if not shutil.which("ffprobe"):
+            subprocess.run("sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg", shell=True, capture_output=True, text=True, timeout=900)
         pp = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,width,height",
                              "-of", "json", str(hfile)], capture_output=True, text=True, timeout=120)
         pj = json.loads(pp.stdout or "{}")
