@@ -1,0 +1,30 @@
+name: Debug frontends with Chromium (both sites)
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/fcc074a2-doom]
+permissions:
+  contents: read
+  issues: write
+jobs:
+  debug:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install puppeteer-core (system Chrome)
+        run: |
+          mkdir -p /tmp/dbg && cd /tmp/dbg && npm init -y >/dev/null 2>&1 && npm i puppeteer-core@23 --no-audit --no-fund
+      - name: Run Chromium frontend debug (Cloudflare + GitHub Pages)
+        env:
+          NODE_PATH: /tmp/dbg/node_modules
+        run: node scripts/debug_frontends.js
+      - name: Post summary as issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          touch /tmp/summary.txt
+          gh issue create --title "🐛 frontend debug (Chromium) - run ${{ github.run_id }}" --body "$(cat /tmp/summary.txt)" || echo "issue create failed"
