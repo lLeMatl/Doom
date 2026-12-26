@@ -1,0 +1,49 @@
+name: Layout audit with Chromium (screenshots)
+on:
+  workflow_dispatch:
+    inputs:
+      site_url:
+        description: "URL to audit (leave empty for the live Cloudflare site)"
+        required: false
+        default: ""
+      widths:
+        description: "Comma separated viewport widths"
+        required: false
+        default: "320,360,390,412,480,640,720,768,900"
+permissions:
+  contents: read
+  issues: write
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install puppeteer-core (system Chrome)
+        run: |
+          mkdir -p /tmp/dbg && cd /tmp/dbg && npm init -y >/dev/null 2>&1 && npm i puppeteer-core@23 --no-audit --no-fund
+      - name: Run layout audit
+        env:
+          NODE_PATH: /tmp/dbg/node_modules
+          SITE_URL: ${{ inputs.site_url }}
+          AUDIT_WIDTHS: ${{ inputs.widths }}
+        run: node scripts/layout_audit.js
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: layout-shots
+          path: |
+            /tmp/shots/*.png
+            /tmp/shots/report.json
+          if-no-files-found: warn
+      - name: Post summary as issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          touch /tmp/summary.txt
+          head -c 60000 /tmp/summary.txt > /tmp/summary-trimmed.txt
+          gh issue create --title "📐 layout audit (Chromium) - run ${{ github.run_id }}" --body-file /tmp/summary-trimmed.txt || echo "issue create failed"
