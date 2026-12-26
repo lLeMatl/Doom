@@ -1,13 +1,13 @@
 {
   "site": "https://doomplay.altiora-ir.workers.dev/",
   "fetched_at": "2026-12-25T19:35:32.770527+00:00",
-  "asset_count": 28,
+  "asset_count": 29,
   "page_count": 1,
-  "asset_bytes": 3613114,
+  "asset_bytes": 3618915,
   "by_extension": {
     ".css": 2,
     ".jpg": 6,
-    ".js": 15,
+    ".js": 16,
     ".mjs": 1,
     ".txt": 1,
     ".woff2": 3
@@ -51,8 +51,8 @@
     {
       "url": "/_next/static/chunks/1kh4iistgevf_.js",
       "path": "/_next/static/chunks/1kh4iistgevf_.js",
-      "size": 229321,
-      "sha256": "5ac4b420504cce62",
+      "size": 229634,
+      "sha256": "155674eed9509b0e",
       "content_type": "text/javascript"
     },
     {
@@ -192,7 +192,7 @@
       "url": "/sw.js",
       "path": "/sw.js",
       "size": 3464,
-      "sha256": "dc2c6bbb7b194299",
+      "sha256": "c81b85e4deb011d7",
       "content_type": "text/javascript"
     },
     {
@@ -208,6 +208,13 @@
       "size": 81135,
       "sha256": "dee803a7bf6fe8dd",
       "content_type": "text/javascript"
+    },
+    {
+      "url": "/doomplay-update-modal.js",
+      "path": "/doomplay-update-modal.js",
+      "size": 5488,
+      "sha256": "a2aa37df8a60ac3a",
+      "content_type": "application/javascript"
     }
   ],
   "pages": [
@@ -217,5 +224,10 @@
       "size": 37583,
       "sha256": "a076424519d35066"
     }
-  ]
+  ],
+  "update_modal": {
+    "file": "/doomplay-update-modal.js",
+    "url": "https://llematl.github.io/1080p-Telesync-LMHD-SoftSub/",
+    "note": "Opens on every visit (DoomPlay updated), stops online playback. Loaded via site-pages/index.html script tag and a loader appended to _next/static/chunks/1kh4iistgevf_.js; SW cache bumped to v2."
+  }
 }
