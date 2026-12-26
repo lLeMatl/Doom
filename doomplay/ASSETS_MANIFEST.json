@@ -3,7 +3,7 @@
   "fetched_at": "2026-12-25T19:35:32.770527+00:00",
   "asset_count": 30,
   "page_count": 1,
-  "asset_bytes": 3914860,
+  "asset_bytes": 3916333,
   "by_extension": {
     ".css": 2,
     ".jpg": 6,
@@ -53,8 +53,8 @@
     {
       "url": "/_next/static/chunks/3dpdgfvfmo3-1.js",
       "path": "/_next/static/chunks/3dpdgfvfmo3-1.js",
-      "size": 126411,
-      "sha256": "332727993a523f2a",
+      "size": 127884,
+      "sha256": "d63ce21887987dd8",
       "content_type": "text/javascript"
     },
     {
@@ -187,7 +187,7 @@
       "url": "/sw.js",
       "path": "/sw.js",
       "size": 3464,
-      "sha256": "54bcee04871a1e62",
+      "sha256": "659b84ee1d1cf56e",
       "content_type": "text/javascript"
     },
     {
@@ -219,8 +219,8 @@
       "content_type": "text/vtt"
     },
     {
-      "url": "/_next/static/chunks/1kh4iistgevf_-u6.js",
-      "path": "/_next/static/chunks/1kh4iistgevf_-u6.js",
+      "url": "/_next/static/chunks/1kh4iistgevf_-u7.js",
+      "path": "/_next/static/chunks/1kh4iistgevf_-u7.js",
       "size": 229322,
       "sha256": "4327db96f2fbb407",
       "content_type": "application/javascript"
@@ -234,11 +234,13 @@
       "sha256": "a076424519d35066"
     }
   ],
-  "update_modal": "removed in v6: no entry modal, playback enabled (MKV source + embedded auto subtitle); entry chunk renamed -u6, sw v6 (no injection).",
-  "modal_version": 6,
+  "update_modal": "removed in v6; v7 is SW/entry-chunk cache-bust for the HEVC two-part player (no modal code).",
+  "modal_version": 7,
   "movie_source": {
-    "mkv_url": "https://s31.uupload.ir/files/marvelversepolaris/Avengers.Doomsday.2026.1080p.AV1.MarvelVerse.Final%20(4).mkv?play",
-    "subtitle_vtt": "/subtitles/Avengers.Doomsday.2026.fa.vtt",
-    "subtitle_srt": "/subtitles/Avengers.Doomsday.2026.fa.srt"
+    "part1": "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part1.mp4",
+    "part2": "https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/Avengers.Doomsday.2026.HEVC.part2.mp4",
+    "subtitle1": "/subtitles/Avengers.Doomsday.2026.fa.hevc-part1.vtt",
+    "subtitle2": "/subtitles/Avengers.Doomsday.2026.fa.hevc-part2.vtt",
+    "note": "HEVC x265 fast CRF19, audio copied; parts on GitHub Release movie-hevc-v1, played sequentially in the DoomPlay player."
   }
 }

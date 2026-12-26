@@ -1,0 +1,59 @@
+name: Convert MKV to HEVC two parts on GitHub Release
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/c413cff2-doom]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  quarter:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        seg: [0, 1, 2, 3]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Convert quarter to HEVC and upload to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SEG: ${{ matrix.seg }}
+          SUMMARY_FILE: /tmp/summary-seg.txt
+        run: python3 scripts/convert_hevc_parts.py quarter
+      - name: Upload segment summary artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hevc-seg-${{ matrix.seg }}
+          path: /tmp/summary-seg.txt
+          if-no-files-found: ignore
+  assemble:
+    needs: quarter
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Download segment summaries
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Assemble two parts, shifted subtitles, upload and commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SUMMARY_FILE: /tmp/summary-assemble.txt
+        run: python3 scripts/convert_hevc_parts.py assemble
+      - name: Post final summary as issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          touch /tmp/summary.txt
+          cat artifacts/*/summary-seg.txt /tmp/summary-assemble.txt >> /tmp/summary.txt 2>/dev/null || true
+          gh issue create --title "🎞️ HEVC two-parts conversion - run ${{ github.run_id }}" --body "$(cat /tmp/summary.txt)" || echo "issue create failed"

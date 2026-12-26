@@ -1,8 +1,6 @@
 name: Benchmark HEVC conversion (runner, sanitized)
 on:
   workflow_dispatch:
-  push:
-    branches: [arena/c413cff2-doom]
 permissions:
   contents: write
   issues: write

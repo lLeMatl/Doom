@@ -250,44 +250,37 @@ def main():
         checks.append(ok)
         return ok
     check_absent("modal file removed (404)", urllib.parse.urljoin(base, "doomplay-update-modal.js"))
-    check("sw cache v6", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v6")
+    check("sw cache v7", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v7")
     check_absent("sw has no modal injection", urllib.parse.urljoin(base, "sw.js"), b"doomplay-update-modal", want_status=200)
-    check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u6.js"), b"doomplay-update-modal", want_status=200)
+    check_absent("chunk loader removed", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u7.js"), b"doomplay-update-modal", want_status=200)
     check("homepage", base, b"1kh4iistgevf_")
-    check("player chunk mkv source", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1.js"),
-          b"s31.uupload.ir")
+    check("player chunk hevc part1 source", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1.js"),
+          b"movie-hevc-v1")
     check("player chunk subtitle track", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1.js"),
-          b"/subtitles/Avengers.Doomsday.2026.fa.vtt")
-    check("embedded subtitle vtt", urllib.parse.urljoin(base, "subtitles/Avengers.Doomsday.2026.fa.vtt"),
+          b"/subtitles/Avengers.Doomsday.2026.fa.hevc-part1.vtt")
+    check("hevc part1 subtitle vtt", urllib.parse.urljoin(base, "subtitles/Avengers.Doomsday.2026.fa.hevc-part1.vtt"),
           b"WEBVTT")
-    # Real browser playback test of the MKV source (Chrome on the runner supports MKV/AV1)
-    chrome = shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium") or shutil.which("chromium-browser")
-    if chrome:
-        mkv_url = ("https://s31.uupload.ir/files/marvelversepolaris/"
-                   "Avengers.Doomsday.2026.1080p.AV1.MarvelVerse.Final%20(4).mkv?play")
-        tdir = pathlib.Path(tempfile.mkdtemp(prefix="mkvtest-"))
-        (tdir / "t.html").write_text(
-            "<!doctype html><body><pre id=o>PENDING</pre>"
-            f"<video id=v muted playsinline preload='metadata' src='{mkv_url}'></video>"
-            "<script>var v=document.getElementById('v');"
-            "v.addEventListener('loadedmetadata',function(){document.getElementById('o').textContent='MKV-OK duration='+v.duration+' rs='+v.readyState;});"
-            "v.addEventListener('error',function(){document.getElementById('o').textContent='MKV-ERR code='+(v.error?v.error.code:'?')+' '+(v.error?v.error.message:'');},true);"
-            "</script></body>")
-        try:
-            pp = subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
-                                 "--autoplay-policy=no-user-gesture-required", "--virtual-time-budget=45000",
-                                 "--dump-dom", f"file://{tdir / 't.html'}"],
-                                capture_output=True, text=True, timeout=180)
-            out = pp.stdout or ""
-            mok = "MKV-OK" in out
-            mm = re.search(r"MKV-(OK|ERR)[^<]*", out)
-            log(f"verify chrome mkv playback: {'PASS' if mok else 'FAIL'} {mm.group(0)[:160] if mm else '(no marker)'}")
-            checks.append(mok)
-        except Exception as e:
-            log(f"verify chrome mkv playback: FAIL exception {type(e).__name__}")
-            checks.append(False)
-    else:
-        log("verify chrome mkv playback: SKIP (no chrome on runner)")
+    # HEVC part1 probe: range-download the head (faststart moov at front) and ffprobe it.
+    # (Headless Chrome on Linux cannot decode HEVC, so codec probing replaces the old MKV playback test.)
+    try:
+        part1_url = ("https://github.com/lLeMatl/Doom/releases/download/movie-hevc-v1/"
+                     "Avengers.Doomsday.2026.HEVC.part1.mp4")
+        req = urllib.request.Request(part1_url, headers={"Range": "bytes=0-6291455", "User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            head = r.read()
+            hstatus = r.status
+        hfile = pathlib.Path(tempfile.mkdtemp(prefix="hevcprobe-")) / "part1_head.mp4"
+        hfile.write_bytes(head)
+        pp = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_name,width,height",
+                             "-of", "json", str(hfile)], capture_output=True, text=True, timeout=120)
+        pj = json.loads(pp.stdout or "{}")
+        vstream = next((s for s in (pj.get("streams") or []) if s.get("codec_name")), {})
+        hevc_ok = (hstatus == 206 and vstream.get("codec_name") == "hevc" and vstream.get("width") == 1920)
+        log(f"verify hevc part1 range+ffprobe: {'PASS' if hevc_ok else 'FAIL'} status={hstatus} bytes={len(head)} codec={vstream.get('codec_name')} {vstream.get('width')}x{vstream.get('height')}")
+        checks.append(hevc_ok)
+    except Exception as e:
+        log(f"verify hevc part1 range+ffprobe: FAIL exception {type(e).__name__}")
+        checks.append(False)
     if all(checks):
         log("RESULT: deploy OK and live verification PASS")
         return 0
