@@ -172,10 +172,3 @@ header .actions .outline{flex:none;white-space:nowrap}
   header .actions .outline svg{width:13px;height:13px}
 }
 
-/* v23: tidier page layout — balanced sample grid (no 3+1 orphan), room cards stack centered <=1024px, hero preview link becomes a readable pill below the CTAs */
-.samples{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.cta button:not(.primary){margin-top:10px!important;padding:7px 16px!important;color:#d7e3de!important;background:rgba(8,12,10,.55)!important;border:1px solid rgba(255,255,255,.16)!important;border-radius:999px!important;text-decoration:none!important;font-size:12.5px!important;height:auto!important;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-@media (max-width:1024px){.plans{grid-template-columns:1fr;gap:14px;max-width:600px;margin-inline:auto}.plan{padding:20px 22px}.ticketArt,.tone2 .ticketArt{width:150px;max-width:36%;height:auto;top:50%;left:14px}.feature{margin:7px 0 16px}.cost{font-size:21px}.cost svg{display:block}}
-@media (max-width:900px){.samples{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
-@media (max-width:730px){.hero{padding-bottom:24px}.rooms{padding-top:28px}}
-@media (max-width:380px){.samples{gap:10px}.ticketArt,.tone2 .ticketArt{width:118px;left:10px}}
