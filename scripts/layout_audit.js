@@ -10,7 +10,7 @@ const { execSync } = require('child_process');
 
 const SITE = process.env.SITE_URL || 'https://doomplay.altiora-ir.workers.dev/';
 const OUT_DIR = process.env.SHOTS_DIR || '/tmp/shots';
-const WIDTHS = (process.env.AUDIT_WIDTHS || '360,412,720,768,900').split(',').map(Number);
+const WIDTHS = (process.env.AUDIT_WIDTHS || '320,360,412,768,900,1100,1280').split(',').map(Number);
 const ONLY_WIDTH = process.env.AUDIT_ONLY ? Number(process.env.AUDIT_ONLY) : 0;
 const SUMMARY = '/tmp/summary.txt';
 const PREFIX = process.env.AUDIT_PREFIX || 'live';
@@ -24,6 +24,20 @@ function findChrome() {
   return null;
 }
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+// Scroll through the page once so lazy-loaded images decode before the shot.
+async function warmLazyImages(page) {
+  await page.evaluate(async () => {
+    const step = Math.max(300, Math.round(window.innerHeight * 0.8));
+    for (let y = 0; y < document.body.scrollHeight; y += step) {
+      window.scrollTo(0, y);
+      await new Promise(r => setTimeout(r, 120));
+    }
+    window.scrollTo(0, 0);
+    await new Promise(r => setTimeout(r, 250));
+    await Promise.all([...document.images].map(img => (img.complete ? null : img.decode().catch(() => null))));
+  }).catch(() => {});
+}
 
 const MEASURE = () => {
   const q = (s) => document.querySelector(s);
@@ -82,6 +96,8 @@ async function main() {
       await page.goto(SITE, { waitUntil: 'networkidle2', timeout: 60000 });
       await page.waitForFunction(() => !!document.querySelector('.plans .plan'), { timeout: 20000 }).catch(() => {});
       await sleep(1200);
+      await warmLazyImages(page);
+      await sleep(300);
       const m = await page.evaluate(MEASURE).catch(e => ({ err: String(e).slice(0, 200) }));
       report[w] = m;
       log(`--- width ${w} ---`);
