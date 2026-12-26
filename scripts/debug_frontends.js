@@ -374,6 +374,14 @@ async function main() {
     }).catch(e => ({ err: String(e).slice(0, 120) }));
     log(`[Pages] bottom polish: ${JSON.stringify(bottomPolish)}`);
     check('Pages', 'bottom menu polished (22px seek hit area, accent play button, time row above buttons)', !!(bottomPolish && bottomPolish.seekH >= 20 && bottomPolish.ppBg === 'rgb(60, 177, 121)' && bottomPolish.timeAboveRow && !bottomPolish.timeInRow), JSON.stringify(bottomPolish).slice(0, 200));
+    const skipIcons = await page.evaluate(() => {
+      const bb = document.getElementById('back10'), ff = document.getElementById('fwd10');
+      if (!bb || !ff) return null;
+      const bs = bb.querySelector('svg'), fst = ff.querySelector('svg'), ten = bb.querySelector('.ten');
+      return { fill: bs ? getComputedStyle(bs).fill : null, strokeW: bs ? getComputedStyle(bs).strokeWidth : null, fStroke: fst ? getComputedStyle(fst).fill : null, tenW: ten ? getComputedStyle(ten).fontWeight : null, tenText: ten ? ten.textContent : null };
+    }).catch(() => null);
+    log(`[Pages] skip icons: ${JSON.stringify(skipIcons)}`);
+    check('Pages', '±10s buttons have clean stroke icons with bold 10 label', !!(skipIcons && skipIcons.fill === 'none' && skipIcons.fStroke === 'none' && skipIcons.strokeW === '2px' && skipIcons.tenW === '700' && skipIcons.tenText === '10'), JSON.stringify(skipIcons).slice(0, 200));
 
     // Audio Lab interactions    // Audio Lab interactions
     const labOpened = await page.evaluate(() => { const b = document.getElementById('eqBtn'); if (b) { b.click(); return true; } return false; }).catch(() => false);

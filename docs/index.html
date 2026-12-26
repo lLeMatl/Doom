@@ -39,6 +39,8 @@
   #pp{background:#3cb179}
   #pp svg{fill:#06231a}
   #pp:hover{background:#46c07e}
+  #back10 svg,#fwd10 svg{fill:none;color:#fff}
+  #back10 .ten,#fwd10 .ten{fill:#fff;stroke:none;font-size:9px;font-weight:700;font-family:Arial,Tahoma,sans-serif}
   #time{display:block;direction:ltr;text-align:left;color:#e8e8e8;font-size:12.5px;margin:3px 2px 5px;white-space:nowrap;font-variant-numeric:tabular-nums}
   #time .tdim{color:#9ca3af}
   .spacer{flex:1;min-width:0}
@@ -261,10 +263,10 @@
         <svg id="ppIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
       </button>
       <button class="cbtn" id="back10" type="button" aria-label="۱۰ ثانیه عقب">
-        <svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/><text x="12" y="17.5" text-anchor="middle" font-size="8" class="ten">10</text></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/><text x="12" y="12.4" text-anchor="middle" dominant-baseline="central" class="ten">10</text></svg>
       </button>
       <button class="cbtn" id="fwd10" type="button" aria-label="۱۰ ثانیه جلو">
-        <svg viewBox="0 0 24 24"><path d="M12 5V1l5 5-5 5V7a5 5 0 1 0 5 5h2a7 7 0 1 1-7-7z"/><text x="12" y="17.5" text-anchor="middle" font-size="8" class="ten">10</text></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/><text x="12" y="12.4" text-anchor="middle" dominant-baseline="central" class="ten">10</text></svg>
       </button>
       <button class="cbtn" id="volBtn" type="button" aria-label="صدا">
         <svg id="volIcon" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
@@ -406,20 +408,29 @@
   function toggle() { if (v.paused) play(); else v.pause(); }
   pp.addEventListener('click', toggle);
   big.addEventListener('click', toggle);
-  document.getElementById('back10').addEventListener('click', function () { seekTo(globalTime() - 10); });
-  document.getElementById('fwd10').addEventListener('click', function () { seekTo(globalTime() + 10); });
+  var seekGoal = null;
+  function stepSeek(d) {
+    var base = seekGoal != null ? seekGoal : globalTime();
+    seekGoal = Math.max(0, Math.min(effMax() - 0.5, base + d));
+    seekTo(seekGoal);
+  }
+  document.getElementById('back10').addEventListener('click', function () { stepSeek(-10); });
+  document.getElementById('fwd10').addEventListener('click', function () { stepSeek(10); });
+  v.addEventListener('seeked', function () { seekGoal = null; updateUI(); });
   function seekTo(g) {
     g = Math.max(0, Math.min(effMax() - 0.5, g));
     if (g > DUR1) {
       if (part !== 2) { pendingStart = g - DUR1; goPart(2); }
-      else { pendingStart = null; try { v.currentTime = g - DUR1; } catch (e) {} }
+      else if (v.readyState >= 1) { pendingStart = null; try { v.currentTime = g - DUR1; } catch (e) {} }
+      else { pendingStart = g - DUR1; }
     } else {
       if (part !== 1) { pendingStart = g; goPart(1); }
-      else { pendingStart = null; try { v.currentTime = g; } catch (e) {} }
+      else if (v.readyState >= 1) { pendingStart = null; try { v.currentTime = g; } catch (e) {} }
+      else { pendingStart = g; }
     }
     setTimeout(updateUI, 60);
   }
-  seek.addEventListener('input', function () { seekTo(parseFloat(seek.value) || 0); });
+  seek.addEventListener('input', function () { seekGoal = parseFloat(seek.value) || 0; seekTo(seekGoal); });
   document.getElementById('volBtn').addEventListener('click', function () {
     v.muted = !v.muted;
     document.getElementById('volIcon').innerHTML = v.muted
