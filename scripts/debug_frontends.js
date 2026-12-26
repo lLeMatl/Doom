@@ -137,6 +137,35 @@ async function main() {
     }).catch(() => 'eval-err');
     log(`[CF] WebAudio cross-origin guard: ${guardHit}`);
     check('CF', 'cross-origin WebAudio guard present (sound not silenced)', guardHit === 'guard-present', String(guardHit));
+    // Audio Lab: open, set volume 35, reset -> defaults (volume 100, cinema, auto on)
+    let labOk = 'WARN';
+    try {
+      const openedLab = await page.evaluate(() => { const b = document.querySelector('button[aria-label="تنظیم صدای هوشمند"]'); if (b) { b.click(); return true; } return false; });
+      await sleep(1200);
+      const lab1 = await page.evaluate(() => {
+        const reset = document.querySelector('.al-reset');
+        const vol = document.querySelector('#al-volume');
+        return { hasReset: !!reset, resetText: (reset && reset.innerText || '').trim(), vol: vol && vol.value, panelHidden: document.querySelector('.al-panel')?.hidden };
+      }).catch(e => ({ err: String(e).slice(0, 120) }));
+      log(`[CF] audio lab open=${openedLab} ${JSON.stringify(lab1)}`);
+      if (openedLab && lab1 && lab1.hasReset) {
+        await page.evaluate(() => { const v = document.querySelector('#al-volume'); if (v) { v.value = '35'; v.dispatchEvent(new Event('input', { bubbles: true })); } });
+        await sleep(300);
+        await page.evaluate(() => document.querySelector('.al-reset')?.click());
+        await sleep(400);
+        const lab2 = await page.evaluate(() => ({
+          vol: document.querySelector('#al-volume')?.value,
+          cinemaPressed: document.querySelector('[data-preset="cinema"]')?.getAttribute('aria-pressed'),
+          autoChecked: document.querySelector('.al-switch')?.getAttribute('aria-checked'),
+          savedVol: (() => { try { const s = JSON.parse(localStorage.getItem('doomplay-audio-v1') || '{}'); return s.volume; } catch (e) { return null; } })(),
+        })).catch(e => ({ err: String(e).slice(0, 120) }));
+        log(`[CF] audio lab after reset: ${JSON.stringify(lab2)}`);
+        labOk = !!(lab2 && lab2.vol === '100' && lab2.cinemaPressed === 'true' && lab2.autoChecked === 'true' && lab2.savedVol === 100);
+        await page.evaluate(() => document.querySelector('.al-close')?.click()).catch(() => {});
+      }
+    } catch (e) { log(`[CF] audio lab test error: ${String(e).slice(0, 160)}`); }
+    check('CF', 'Audio Lab reset to defaults (vol=100/cinema/auto)', labOk, 'open lab, set vol 35, click reset');
+
     // Preview-end enforcement simulation (seek near 900; PASS only if ended overlay shows, WARN if Linux HEVC inconclusive)
     let enf = 'WARN';
     try {
@@ -242,7 +271,7 @@ async function main() {
       return document.getElementById('gainVal')?.innerText || '';
     }).catch(e => 'err:' + String(e).slice(0, 120));
     log(`[Pages] dialogue preset -> gain label: ${presetOk}`);
-    check('Pages', 'EQ dialogue preset applies (+5dB @1.3K)', String(presetOk).includes('5'), String(presetOk));
+    check('Pages', 'EQ dialogue preset applies (+2dB @1.3K)', String(presetOk).includes('+2 dB'), String(presetOk));
 
     // Canvas drag on the 1.3K point
     let dragOk = false, dragDetail = '';
@@ -262,6 +291,23 @@ async function main() {
     } catch (e) { dragDetail = String(e).slice(0, 160); }
     log(`[Pages] canvas drag: ${dragDetail}`);
     check('Pages', 'EQ canvas point draggable (gain changes)', dragOk, dragDetail);
+
+    // EQ reset to defaults
+    const rst = await page.evaluate(() => {
+      const b = document.getElementById('eqReset'); if (!b) return { err: 'no-reset-btn' };
+      b.click();
+      return {
+        gain: document.getElementById('gainVal')?.innerText,
+        q: document.getElementById('qVal')?.innerText,
+        band: document.getElementById('bandSel')?.value,
+        auto: document.getElementById('autoEq')?.checked,
+        cinemaOn: document.querySelector('[data-preset="cinema"]')?.classList.contains('on'),
+        saved: (() => { try { return localStorage.getItem('dp-hevc-eq-v2'); } catch (e) { return null; } })(),
+      };
+    }).catch(e => ({ err: String(e).slice(0, 120) }));
+    log(`[Pages] EQ reset: ${JSON.stringify(rst)}`);
+    check('Pages', 'EQ reset to defaults (0dB/Q0.9/band2/cinema)', !!rst && rst.gain === '0 dB' && rst.q === '0.9' && rst.band === '2' && rst.auto === false && rst.cinemaOn === true, JSON.stringify(rst).slice(0, 240));
+    check('Pages', 'EQ settings persist to localStorage', !!rst && !!rst.saved && rst.saved.includes('"db":[0,0,0,0,0]'), String(rst && rst.saved).slice(0, 120));
 
     // Settings gear + speed
     const gear = await page.evaluate(() => {
@@ -287,6 +333,18 @@ async function main() {
     log(`[Pages] preview mode: ${JSON.stringify(pv)}`);
     check('Pages', 'preview mode shows 00:15:00 + seek max 900', !!pv && (pv.time || '').includes('00:15:00') && String(pv.seekMax) === '900', JSON.stringify(pv).slice(0, 220));
     check('Pages', 'preview toggle in settings + preview title', !!pv && pv.hasModeBtn === true && (pv.title || '').includes('پیش‌نمایش'), JSON.stringify(pv).slice(0, 160));
+
+    // EQ persistence across reload: set night preset, reload, expect +1 dB at band2 retained
+    await page.evaluate(() => document.querySelector('[data-preset="night"]')?.click()).catch(() => {});
+    await sleep(200);
+    await page.goto('https://llematl.github.io/Doom/', { waitUntil: 'networkidle2', timeout: 60000 }).catch(() => {});
+    await sleep(1200);
+    const persist = await page.evaluate(() => ({
+      gain: document.getElementById('gainVal')?.innerText,
+      nightOn: document.querySelector('[data-preset="night"]')?.classList.contains('on'),
+    })).catch(e => ({ err: String(e).slice(0, 120) }));
+    log(`[Pages] EQ persistence after reload: ${JSON.stringify(persist)}`);
+    check('Pages', 'EQ persists across reload (night +1dB)', !!persist && persist.gain === '+1 dB' && persist.nightOn === true, JSON.stringify(persist).slice(0, 200));
 
     log(`[Pages] console errors/warnings: ${store.console.length} ${JSON.stringify(store.console.slice(0, 6))}`);
     log(`[Pages] pageerrors: ${store.pageErrors.length} ${JSON.stringify(store.pageErrors.slice(0, 5))}`);

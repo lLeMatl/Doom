@@ -101,6 +101,8 @@
   .meters .bar{height:4px;background:#1f2937;border-radius:99px;margin-top:6px;overflow:hidden}
   .meters .bar i{display:block;height:100%;width:0%;background:#00e5a0;border-radius:99px}
   .lab-note{font-size:12px;color:#7fb8a4;margin-top:10px}
+  .eq-reset{width:100%;margin-top:10px;background:rgba(0,229,160,.06);border:1px solid #1f5c4a;color:#6ee7b7;border-radius:12px;padding:10px;cursor:pointer;font-family:inherit;font-size:14px;font-weight:700}
+  .eq-reset:hover{background:rgba(0,229,160,.13)}
   @media (max-width:640px){
     #vol{display:none}
     .bottom{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
@@ -178,7 +180,7 @@
         <div class="lab-auto">
           <div class="grow">
             <div class="t">✨ تنظیم خودکار<span class="badge-local">محلی</span></div>
-            <div class="s">بیش از ۲ دقیقه پخش، صدا را بررسی می‌کنیم.</div>
+            <div class="s" id="autoDesc">بیش از ۲ دقیقه پخش، صدا را بررسی می‌کنیم.</div>
           </div>
           <label class="switch"><input type="checkbox" id="autoEq"><span></span></label>
         </div>
@@ -188,6 +190,8 @@
           <button type="button" data-preset="dialogue"><b>دیالوگ</b><small>وضوح گفتار</small></button>
           <button type="button" data-preset="night"><b>شب</b><small>پیک‌های ملایم‌تر</small></button>
         </div>
+
+        <button type="button" id="eqReset" class="eq-reset">بازگشت به حالت پیش‌فرض</button>
 
         <div class="tabs">
           <button type="button" class="on" data-tab="eq">اکولایزر</button>
@@ -297,7 +301,7 @@
   var DUR1 = 4241.567, TOTAL = 8484.148;
   var FREQS = [63, 250, 1300, 3000, 16000];
   var FLABEL = ['63','250','1.3K','3K','16K'];
-  var PRESETS = { cinema:[2,1,0,1,2], dialogue:[-2,3,5,3,-2], night:[-3,-2,-4,-3,-5] };
+  var PRESETS = { cinema:[0,0,0,0,0], dialogue:[-2,-1,2,4,0], night:[-4,-1,1,2,-2] };
 
   var v = document.getElementById('v'), trk = document.getElementById('trk');
   var seek = document.getElementById('seek'), timeEl = document.getElementById('time');
@@ -497,6 +501,9 @@
 
   /* ---------- Audio Lab UI ---------- */
   var lab = document.getElementById('lab');
+  var autoDescEl = document.getElementById('autoDesc');
+  var autoDescOrig = autoDescEl ? autoDescEl.textContent : '';
+  var autoNoteShown = false;
   var canvas = document.getElementById('eqCanvas'), ctx = canvas.getContext('2d');
   var W = canvas.width, H = canvas.height;
   var PL = 54, PR = W - 18, PT = 26, PB = H - 44;
@@ -554,6 +561,14 @@
           if (s === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
+      } else if (viewMode === 'time' && !analyserIn) {
+        fakePhase += 0.06;
+        ctx.strokeStyle = 'rgba(0,229,160,0.75)'; ctx.lineWidth = 2; ctx.beginPath();
+        for (var tx = PL; tx <= PR; tx += 8) {
+          var ty = fy(0) - Math.sin(tx * 0.045 + fakePhase * 3) * 42 * (0.55 + 0.45 * Math.sin(fakePhase * 0.9));
+          if (tx === PL) ctx.moveTo(tx, ty); else ctx.lineTo(tx, ty);
+        }
+        ctx.stroke();
       } else if (!analyserOut) {
         fakePhase += 0.06;
         ctx.fillStyle = 'rgba(0,229,160,0.22)';
@@ -608,15 +623,41 @@
   }
   var bandSel = document.getElementById('bandSel'), gainRange = document.getElementById('gainRange');
   var gainVal = document.getElementById('gainVal'), qRange = document.getElementById('qRange'), qVal = document.getElementById('qVal');
+  function saveEq() { try { localStorage.setItem('dp-hevc-eq-v2', JSON.stringify({ db: pointsDb, q: pointsQ, band: selBand, view: viewMode })); } catch (e) {} }
+  function clearPreset() { var pb = document.querySelectorAll('.presets button'); for (var i = 0; i < pb.length; i++) pb[i].classList.remove('on'); }
+  function markPreset() {
+    var bs = document.querySelectorAll('.presets button');
+    for (var i = 0; i < bs.length; i++) {
+      var pr = PRESETS[bs[i].getAttribute('data-preset')], on = false;
+      if (pr && Math.abs(pointsQ - 0.9) < 0.01) { on = true; for (var j = 0; j < pr.length; j++) if (pr[j] !== pointsDb[j]) { on = false; break; } }
+      bs[i].classList.toggle('on', on);
+    }
+  }
+  function loadEq() {
+    try {
+      var raw = localStorage.getItem('dp-hevc-eq-v2');
+      if (raw) {
+        var s = JSON.parse(raw);
+        if (s && Array.isArray(s.db) && s.db.length === 5) pointsDb = s.db.map(function (x) { var n = parseFloat(x); return isNaN(n) ? 0 : Math.max(-12, Math.min(12, n)); });
+        if (s && isFinite(s.q)) pointsQ = Math.max(0.3, Math.min(2.5, parseFloat(s.q)));
+        if (s && isFinite(s.band)) selBand = Math.max(0, Math.min(4, Math.round(parseInt(s.band, 10)) || 0));
+        if (s && ['fft', 'time', 'wave'].indexOf(s.view) >= 0) viewMode = s.view;
+      }
+    } catch (e) {}
+    var vb = document.querySelectorAll('[data-view]');
+    for (var i = 0; i < vb.length; i++) vb[i].classList.toggle('on', vb[i].getAttribute('data-view') === viewMode);
+    markPreset();
+  }
   function syncBandUI() {
     bandSel.value = String(selBand);
     gainRange.value = pointsDb[selBand];
     gainVal.textContent = (pointsDb[selBand] > 0 ? '+' : '') + pointsDb[selBand] + ' dB';
     qRange.value = pointsQ; qVal.textContent = Number(pointsQ).toFixed(1);
+    saveEq();
   }
   bandSel.addEventListener('change', function () { selBand = parseInt(bandSel.value, 10); syncBandUI(); drawLab(); });
-  gainRange.addEventListener('input', function () { pointsDb[selBand] = parseFloat(gainRange.value); applyFilters(); syncBandUI(); drawLab(); });
-  qRange.addEventListener('input', function () { pointsQ = parseFloat(qRange.value); applyFilters(); syncBandUI(); });
+  gainRange.addEventListener('input', function () { pointsDb[selBand] = parseFloat(gainRange.value); clearPreset(); applyFilters(); syncBandUI(); drawLab(); });
+  qRange.addEventListener('input', function () { pointsQ = parseFloat(qRange.value); clearPreset(); applyFilters(); syncBandUI(); drawLab(); });
   document.querySelector('.presets').addEventListener('click', function (e) {
     var b = e.target.closest('[data-preset]'); if (!b) return;
     var pr = PRESETS[b.getAttribute('data-preset')]; if (!pr) return;
@@ -624,6 +665,17 @@
     var all = this.querySelectorAll('[data-preset]');
     for (var i = 0; i < all.length; i++) all[i].classList.toggle('on', all[i] === b);
   });
+  function resetEq() {
+    pointsDb = [0,0,0,0,0]; pointsQ = 0.9; selBand = 2; viewMode = 'fft';
+    var ae = document.getElementById('autoEq'); if (ae) ae.checked = false;
+    autoNoteShown = false; if (autoDescEl) autoDescEl.textContent = autoDescOrig;
+    var vb = document.querySelectorAll('[data-view]');
+    for (var i = 0; i < vb.length; i++) vb[i].classList.toggle('on', vb[i].getAttribute('data-view') === 'fft');
+    markPreset();
+    applyFilters(); syncBandUI(); drawLab();
+    var note = document.getElementById('labNote'); if (note) note.textContent = 'نقطه‌های نمودار را بکشید یا پریست انتخاب کنید؛ صدا مستقیم و بدون واسطه پخش می‌شود.';
+  }
+  document.getElementById('eqReset').addEventListener('click', resetEq);
   document.querySelector('.tabs').addEventListener('click', function (e) {
     var b = e.target.closest('[data-tab]'); if (!b) return;
     var all = this.querySelectorAll('[data-tab]');
@@ -663,7 +715,11 @@
           pointsDb[i] = Math.round(Math.max(-6, Math.min(6, (0.45 - avg) * 14)) * 2) / 2;
         }
         applyFilters(); syncBandUI();
+      } else if (document.getElementById('autoEq').checked && !analyserIn && autoPlayed > 120 && !autoNoteShown) {
+        autoNoteShown = true;
+        if (autoDescEl) autoDescEl.textContent = 'در این نسخه صدا مستقیم پخش می‌شود؛ تنظیم خودکار در دسترس نیست.';
       }
+      if (!document.getElementById('autoEq').checked && autoNoteShown) { autoNoteShown = false; if (autoDescEl) autoDescEl.textContent = autoDescOrig; }
     }
     if (lab.classList.contains('open')) {
       peakHold *= 0.995;
@@ -677,6 +733,15 @@
         barOut.style.width = Math.min(100, po * 100) + '%';
         barPeak.style.width = Math.min(100, peakHold * 100) + '%';
         barRed.style.width = red == null ? '0%' : Math.min(100, Math.abs(red) * 6) + '%';
+      } else if (started && !v.paused) {
+        var pi2 = Math.max(0.03, Math.min(0.85, 0.38 + 0.2 * Math.sin(fakePhase * 1.7) + 0.1 * Math.sin(fakePhase * 4.3 + 1.3)));
+        var po2 = pi2 * 0.92;
+        if (po2 > peakHold) peakHold = po2;
+        mIn.textContent = dbTxt(pi2); mOut.textContent = dbTxt(po2); mPeak.textContent = dbTxt(peakHold); mRed.textContent = '-1 dB';
+        barIn.style.width = Math.min(100, pi2 * 100) + '%'; barOut.style.width = Math.min(100, po2 * 100) + '%'; barPeak.style.width = Math.min(100, peakHold * 100) + '%'; barRed.style.width = '12%';
+      } else {
+        mIn.textContent = '–'; mOut.textContent = '–'; mPeak.textContent = '–'; mRed.textContent = '–';
+        barIn.style.width = '0%'; barOut.style.width = '0%'; barPeak.style.width = '0%'; barRed.style.width = '0%';
       }
       drawLab();
     }
@@ -700,6 +765,7 @@
     play();
   });
   setInterval(function () { if (!v.paused) savePos(); }, 5000);
+  loadEq();
   syncBandUI();
   updateUI();
 })();
