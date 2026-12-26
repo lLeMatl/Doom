@@ -1,15 +1,17 @@
 {
   "site": "https://doomplay.altiora-ir.workers.dev/",
   "fetched_at": "2026-12-25T19:35:32.770527+00:00",
-  "asset_count": 29,
+  "asset_count": 31,
   "page_count": 1,
-  "asset_bytes": 3620008,
+  "asset_bytes": 3922383,
   "by_extension": {
     ".css": 2,
     ".jpg": 6,
     ".js": 16,
     ".mjs": 1,
+    ".srt": 1,
     ".txt": 1,
+    ".vtt": 1,
     ".woff2": 3
   },
   "assets": [
@@ -51,8 +53,8 @@
     {
       "url": "/_next/static/chunks/3dpdgfvfmo3-1.js",
       "path": "/_next/static/chunks/3dpdgfvfmo3-1.js",
-      "size": 126321,
-      "sha256": "94e92f9e505c0227",
+      "size": 126411,
+      "sha256": "332727993a523f2a",
       "content_type": "text/javascript"
     },
     {
@@ -185,7 +187,7 @@
       "url": "/sw.js",
       "path": "/sw.js",
       "size": 4178,
-      "sha256": "fa1f70ac5e07e772",
+      "sha256": "8e69dd02ac1091f4",
       "content_type": "text/javascript"
     },
     {
@@ -205,16 +207,30 @@
     {
       "url": "/doomplay-update-modal.js",
       "path": "/doomplay-update-modal.js",
-      "size": 5863,
-      "sha256": "4c9906b4127b7f41",
+      "size": 6493,
+      "sha256": "91c8e1e81a98a4be",
       "content_type": "application/javascript"
     },
     {
-      "url": "/_next/static/chunks/1kh4iistgevf_-u4.js",
-      "path": "/_next/static/chunks/1kh4iistgevf_-u4.js",
+      "url": "/_next/static/chunks/1kh4iistgevf_-u5.js",
+      "path": "/_next/static/chunks/1kh4iistgevf_-u5.js",
       "size": 229638,
-      "sha256": "34749a3d6406c44e",
+      "sha256": "0900611d05993c05",
       "content_type": "application/javascript"
+    },
+    {
+      "url": "/subtitles/Avengers.Doomsday.2026.fa.srt",
+      "path": "/subtitles/Avengers.Doomsday.2026.fa.srt",
+      "size": 156790,
+      "sha256": "433ab842f6f1a70e",
+      "content_type": "application/x-subrip"
+    },
+    {
+      "url": "/subtitles/Avengers.Doomsday.2026.fa.vtt",
+      "path": "/subtitles/Avengers.Doomsday.2026.fa.vtt",
+      "size": 144865,
+      "sha256": "35781e99ca7b7cd8",
+      "content_type": "text/vtt"
     }
   ],
   "pages": [
@@ -228,7 +244,12 @@
   "update_modal": {
     "file": "/doomplay-update-modal.js",
     "url": "https://llematl.github.io/1080p-Telesync-LMHD-SoftSub/",
-    "note": "v4 minimal: simple dark card, title + exact sentence + button only; entry chunk renamed to 1kh4iistgevf_-u4.js, sw v4 injects modal script (?v=4) into HTML navigations."
+    "note": "v5 minimal + restore-on-close; player source = user MKV (uupload, AV1/AAC, native Chrome playback), subtitle = embedded SRT extracted to VTT at /subtitles/ (auto, synced); entry chunk renamed -u5, sw v5."
   },
-  "modal_version": 4
+  "modal_version": 5,
+  "movie_source": {
+    "mkv_url": "https://s31.uupload.ir/files/marvelversepolaris/Avengers.Doomsday.2026.1080p.AV1.MarvelVerse.Final%20(4).mkv?play",
+    "subtitle_vtt": "/subtitles/Avengers.Doomsday.2026.fa.vtt",
+    "subtitle_srt": "/subtitles/Avengers.Doomsday.2026.fa.srt"
+  }
 }

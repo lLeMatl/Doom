@@ -242,10 +242,44 @@ def main():
           b"llematl.github.io/1080p-Telesync-LMHD-SoftSub")
     check("modal file title", urllib.parse.urljoin(base, "doomplay-update-modal.js"),
           "دووم پلی آپدیت شد".encode("utf-8"))
-    check("sw cache v2", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v4")
-    check("chunk loader", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u4.js"),
+    check("sw cache v2", urllib.parse.urljoin(base, "sw.js"), b"doomplay-public-shell-v5")
+    check("chunk loader", urllib.parse.urljoin(base, "_next/static/chunks/1kh4iistgevf_-u5.js"),
           b"doomplay-update-modal")
     check("homepage", base, b"1kh4iistgevf_")
+    check("player chunk mkv source", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1.js"),
+          b"s31.uupload.ir")
+    check("player chunk subtitle track", urllib.parse.urljoin(base, "_next/static/chunks/3dpdgfvfmo3-1.js"),
+          b"/subtitles/Avengers.Doomsday.2026.fa.vtt")
+    check("embedded subtitle vtt", urllib.parse.urljoin(base, "subtitles/Avengers.Doomsday.2026.fa.vtt"),
+          b"WEBVTT")
+    # Real browser playback test of the MKV source (Chrome on the runner supports MKV/AV1)
+    chrome = shutil.which("google-chrome") or shutil.which("google-chrome-stable") or shutil.which("chromium") or shutil.which("chromium-browser")
+    if chrome:
+        mkv_url = ("https://s31.uupload.ir/files/marvelversepolaris/"
+                   "Avengers.Doomsday.2026.1080p.AV1.MarvelVerse.Final%20(4).mkv?play")
+        tdir = pathlib.Path(tempfile.mkdtemp(prefix="mkvtest-"))
+        (tdir / "t.html").write_text(
+            "<!doctype html><body><pre id=o>PENDING</pre>"
+            f"<video id=v muted playsinline preload='metadata' src='{mkv_url}'></video>"
+            "<script>var v=document.getElementById('v');"
+            "v.addEventListener('loadedmetadata',function(){document.getElementById('o').textContent='MKV-OK duration='+v.duration+' rs='+v.readyState;});"
+            "v.addEventListener('error',function(){document.getElementById('o').textContent='MKV-ERR code='+(v.error?v.error.code:'?')+' '+(v.error?v.error.message:'');},true);"
+            "</script></body>")
+        try:
+            pp = subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu",
+                                 "--autoplay-policy=no-user-gesture-required", "--virtual-time-budget=45000",
+                                 "--dump-dom", f"file://{tdir / 't.html'}"],
+                                capture_output=True, text=True, timeout=180)
+            out = pp.stdout or ""
+            mok = "MKV-OK" in out
+            mm = re.search(r"MKV-(OK|ERR)[^<]*", out)
+            log(f"verify chrome mkv playback: {'PASS' if mok else 'FAIL'} {mm.group(0)[:160] if mm else '(no marker)'}")
+            checks.append(mok)
+        except Exception as e:
+            log(f"verify chrome mkv playback: FAIL exception {type(e).__name__}")
+            checks.append(False)
+    else:
+        log("verify chrome mkv playback: SKIP (no chrome on runner)")
     if all(checks):
         log("RESULT: deploy OK and live verification PASS")
         return 0

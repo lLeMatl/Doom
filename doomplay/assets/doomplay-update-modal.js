@@ -1,17 +1,18 @@
 /*
- * DoomPlay update modal (v4 - minimal)
+ * DoomPlay update modal (v5 - minimal)
  * ------------------------------------
  * Shows on EVERY visit (no seen-suppression): DoomPlay was updated, and
- * online playback on this (old) version is stopped. To watch in the best
+ * online playback is stopped while it is open (closing it re-enables
+ * playback of the updated MKV source in the player). To watch in the best
  * current quality, update DoomPlay:
  *
  *   https://llematl.github.io/1080p-Telesync-LMHD-SoftSub/
  *
  * Loaded three ways (the repo contains compiled artifacts, no TSX source):
- *   1. <script src="/doomplay-update-modal.js?v=4" defer> in
+ *   1. <script src="/doomplay-update-modal.js?v=5" defer> in
  *      doomplay/site-pages/index.html
  *   2. A tiny loader appended to the always-loaded entry chunk
- *      (_next/static/chunks/1kh4iistgevf_-u4.js; renamed per release so
+ *      (_next/static/chunks/1kh4iistgevf_-u5.js; renamed per release so
  *      returning visitors' SW/HTTP caches cannot serve a stale chunk)
  *   3. Injection into HTML responses by sw.js (v4) on navigations
  * NOTE: re-running the frontend crawler against the *live* site before
@@ -36,21 +37,36 @@
     } catch (e) {}
   }
 
+  var onPlayCapture = function (event) {
+    var t = event.target;
+    if (t && t.pause) { try { t.pause(); } catch (e) {} }
+  };
+
   function installPlaybackBlocker() {
     if (window.__doomplayPlaybackStopped) return;
     window.__doomplayPlaybackStopped = true;
-    document.addEventListener('play', function (event) {
-      var t = event.target;
-      if (t && t.pause) { try { t.pause(); } catch (e) {} }
-    }, true);
+    document.addEventListener('play', onPlayCapture, true);
     try {
       if (window.HTMLMediaElement && window.HTMLMediaElement.prototype) {
+        if (!window.__doomplayOrigPlay) {
+          window.__doomplayOrigPlay = window.HTMLMediaElement.prototype.play;
+        }
         window.HTMLMediaElement.prototype.play = function () {
           try { this.pause(); } catch (e) {}
           return Promise.reject(new Error('DoomPlay updated: playback stopped on this version'));
         };
       }
     } catch (e) {}
+  }
+
+  function restorePlayback() {
+    try {
+      if (window.__doomplayOrigPlay && window.HTMLMediaElement && window.HTMLMediaElement.prototype) {
+        window.HTMLMediaElement.prototype.play = window.__doomplayOrigPlay;
+      }
+    } catch (e) {}
+    try { document.removeEventListener('play', onPlayCapture, true); } catch (e) {}
+    window.__doomplayPlaybackStopped = false;
   }
 
   /* ---- modal (minimal) -------------------------------------------------- */
@@ -97,7 +113,7 @@
     function close() {
       if (overlay.parentNode) overlay.parentNode.removeChild(overlay);
       document.removeEventListener('keydown', onKey);
-      stopPlayback(); // playback stays stopped on the old version
+      restorePlayback(); // modal closed: re-enable playback (updated MKV source)
     }
     function onKey(event) {
       if (event.key === 'Escape') close();

@@ -39,7 +39,7 @@ workflow; runner runs 51837117058, 51837227831, 51837333749):
 
 | Path | What |
 |---|---|
-| `assets/` | 28 files, 3,613,114 bytes, mirroring the URL tree (`_next/static/chunks/`: 15 JS + 2 CSS incl. lazy chunks `02eye…`, `24xs…`, `3e_7…`; `_next/static/media/`: 3 Vazirmatn woff2 + `index.…js` + `ort.min.…mjs`; `/frames/*.jpg`, `/hero-doom.jpg`, `/sw.js`, `/robots.txt`) |
+| `assets/` | 31 files, 3,922,383 bytes, mirroring the URL tree (`_next/static/chunks/`: 16 JS + 2 CSS incl. lazy chunks `02eye…`, `24xs…`, `3e_7…`; `_next/static/media/`: 3 Vazirmatn woff2 + `index.…js` + `ort.min.…mjs`; `/frames/*.jpg`, `/hero-doom.jpg`, `/sw.js`, `/robots.txt`, `/subtitles/Avengers.Doomsday.2026.fa.{srt,vtt}`) |
 | `site-pages/index.html` | Snapshot of the only page route (`/`; `#home`/`#rooms` anchors) |
 | `ASSETS_MANIFEST.json` | Per-file URL, size, sha256 prefix, content-type |
 
@@ -47,19 +47,18 @@ Verified after import: every `_next/static/…` reference inside the saved
 HTML/JS/CSS resolves to a saved file (0 missing).
 
 **Update modal (added manually):** `assets/doomplay-update-modal.js` opens on
-every visit — «دووم پلی آپدیت شد … برای دیدن بهترین کیفیت، حال حاضر دووم پلی رو
-آپدیت کنید» — links to <https://llematl.github.io/1080p-Telesync-LMHD-SoftSub/>,
-and stops online playback (pauses/blocks every `<video>`/`<audio>` and `play()`).
+every visit — «دووم پلی آپدیت شد … برای دیدن بهترین کیفیت دووم پلی رو آپدیت کنید» — links to <https://llematl.github.io/1080p-Telesync-LMHD-SoftSub/>,
+and stops online playback while open (closing it re-enables playback). The player chunk now plays the user-provided MKV (AV1/AAC from uupload; Chrome-class browsers decode MKV natively, Safari/Firefox do not) with the MKV's embedded subtitle extracted to `/subtitles/Avengers.Doomsday.2026.fa.vtt` (1625 cues, exact sync) as the auto-showing track.
 Loaded by a `<script defer>` in `site-pages/index.html` and by a tiny loader
-appended to the always-loaded entry chunk `_next/static/chunks/1kh4iistgevf_-u4.js`
-(SW cache bumped to v4, which also injects the modal script into HTML navigations; modal design is minimal: plain dark card, no badge/icon/animation). ⚠️ Re-running the frontend crawler against the live
+appended to the always-loaded entry chunk `_next/static/chunks/1kh4iistgevf_-u5.js`
+(SW cache bumped to v5, which also injects the modal script into HTML navigations; modal design is minimal: plain dark card, no badge/icon/animation). ⚠️ Re-running the frontend crawler against the live
 site before this modal is deployed there will overwrite that loader chunk —
 re-apply it after any re-import.
 **Deployed live:** merged to `main` (PR #12) and deployed to the Cloudflare
 Worker `doomplay` on 2026-12-26 via `../scripts/deploy_doomplay.py`
-(wrangler dry-run gated; versions `850064a2…`, `24b8e838…`, v3 `ed160585…`, then v4 minimal modal `24c46be6…` current (entry chunk renamed `-u3` -> `-u4.js` to bust returning-visitor caches; SW v4)).
+(wrangler dry-run gated; versions `850064a2…`, `24b8e838…`, v3 `ed160585…`, v4 minimal modal `24c46be6…`, then v5 (MKV player source + embedded auto subtitle + restore-on-close) `0fffd6e4…` current (entry chunk renamed `-u4` -> `-u5.js` to bust returning-visitor caches; SW v5)).
 Live verification passed: `/doomplay-update-modal.js` 200 with the update
-link + title, entry chunk contains the loader, `sw.js` is v4, homepage 200;
+link + title, entry chunk contains the loader, `sw.js` is v5, homepage 200, player chunk contains the MKV source + VTT track, live VTT 200, headless-Chrome MKV playback OK (duration 8483.14);
 post-deploy settings still show 17 bindings incl. all 5 `secret_text` names.
 
 Runtime downloads that are **not** site assets (fetched by the browser from
