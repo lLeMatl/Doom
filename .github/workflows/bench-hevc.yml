@@ -1,0 +1,27 @@
+name: Benchmark HEVC conversion (runner, sanitized)
+on:
+  workflow_dispatch:
+  push:
+    branches: [arena/c413cff2-doom]
+permissions:
+  contents: write
+  issues: write
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Benchmark x265 settings + release asset probe
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: python3 scripts/bench_hevc.py
+      - name: Post summary as issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          touch /tmp/summary.txt
+          gh issue create --title "🎞️ HEVC benchmark - run ${{ github.run_id }}" --body "$(cat /tmp/summary.txt)" || echo "issue create failed"
