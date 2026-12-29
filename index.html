@@ -183,46 +183,51 @@
   .preview-end .rowbtns a,.preview-end .rowbtns button{border-radius:999px;padding:11px 22px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;text-decoration:none}
   .preview-end .rowbtns a{background:#2f9d63;color:#241503;border:none}
   .preview-end .rowbtns button{background:transparent;color:#3cb179;border:1px solid #2f9d63}
-  /* ---- Download sheet (ticket holders) ---- */
-  .dlsheet{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);z-index:45;padding:12px}
+  /* ---- Download sheet + controls (ticket holders) — minimal, responsive ---- */
+  .dlsheet{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);z-index:45;padding:12px}
   .dlsheet.open{display:flex}
-  .dlsheet .card{background:linear-gradient(180deg,#211505,#1a1104);border:1px solid #4a3517;border-radius:20px 20px 0 0;max-width:520px;width:100%;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -16px 50px rgba(0,0,0,.7);direction:rtl;text-align:right;color:#e8e8e8;animation:menuIn .18s cubic-bezier(.2,.8,.3,1)}
-  .dlsheet .head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
-  .dlsheet .head .t{flex:1;font-size:17px;font-weight:800;color:#fff}
-  .dlsheet .x{width:34px;height:34px;border-radius:10px;border:1px solid #4a3517;background:#2b1c07;color:#cbb27f;cursor:pointer;font-size:15px;flex:none;display:flex;align-items:center;justify-content:center}
-  .dlsheet .x:hover{background:#3a2609;color:#fff}
-  .dlsheet .note{font-size:12.5px;color:#9ca3af;margin:0 0 14px;line-height:1.8}
-  .dlsheet .items{display:grid;gap:10px}
-  .dlsheet .item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.03);border:1px solid #4a3517;border-radius:14px;padding:12px 14px}
-  .dlsheet .item .ico{width:40px;height:40px;border-radius:11px;background:#2b1c07;border:1px solid #8a6420;display:flex;align-items:center;justify-content:center;flex:none}
-  .dlsheet .item .ico svg{width:22px;height:22px;fill:#3cb179}
+  .dlsheet .card{background:#131417;border:1px solid rgba(255,255,255,.12);border-radius:18px 18px 0 0;max-width:520px;width:100%;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(0,0,0,.6);direction:rtl;text-align:right;color:#e8e8e8;animation:menuIn .18s cubic-bezier(.2,.8,.3,1)}
+  .dlsheet .head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+  .dlsheet .head .t{flex:1;font-size:16px;font-weight:700;color:#fff}
+  .dlsheet .x{width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#fff;cursor:pointer;font-size:14px;flex:none;display:flex;align-items:center;justify-content:center}
+  .dlsheet .x:hover{background:rgba(255,255,255,.08)}
+  .dlsheet .note{font-size:12px;color:#9ca3af;margin:0 0 12px;line-height:1.7}
+  .dlsheet .items{display:grid;gap:8px}
+  .dlsheet .item{display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:10px 12px}
+  .dlsheet .item .ico{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;flex:none}
+  .dlsheet .item .ico svg{width:19px;height:19px;fill:#fff}
   .dlsheet .item .nm{flex:1;min-width:0}
-  .dlsheet .item .nm b{display:block;font-size:14px;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .dlsheet .item .nm small{display:block;font-size:11.5px;color:#9ca3af;margin-top:2px;direction:ltr}
-  .dlsheet .item a{flex:none;background:#2f9d63;color:#241503;border:none;border-radius:12px;padding:10px 18px;font-size:13.5px;font-weight:800;cursor:pointer;text-decoration:none;font-family:inherit;white-space:nowrap}
+  .dlsheet .item .nm b{display:block;font-size:13.5px;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dlsheet .item .nm small{display:block;font-size:11px;color:#9ca3af;margin-top:1px;direction:ltr}
+  .dlsheet .item .tag{flex:none;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.08);color:#d7d9e2}
+  .dlsheet .item a{flex:none;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;text-decoration:none;font-family:inherit;white-space:nowrap}
   .dlsheet .item a:active{transform:scale(.96)}
-  .dlsheet .all{margin-top:12px;width:100%;background:#e9b44c;color:#241503;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+  .dlsheet .all{margin-top:10px;width:100%;background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:12px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit}
   .dlsheet .all:active{transform:scale(.98)}
-    /* ---- Prominent ticket-holder download control ---- */
-  .dlbtn{display:none;align-items:center;gap:8px;flex:none;width:auto;max-width:48vw;padding:8px 15px;border-radius:14px;border:2px solid rgba(255,255,255,.4);background:linear-gradient(180deg,#23d99a,#10a05f);color:#04210f;font-size:14px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;box-shadow:0 4px 18px rgba(35,217,154,.5),inset 0 1px 0 rgba(255,255,255,.5)}
-  .dlbtn svg{fill:#04210f;flex:none}
+  /* ---- Minimal download controls ---- */
+  .dlbtn{display:none;align-items:center;gap:7px;flex:none;width:auto;max-width:46vw;padding:7px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(15,15,18,.72);color:#fff;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;overflow:hidden;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .dlbtn svg{fill:#fff;flex:none}
   .dlbtn span{overflow:hidden;text-overflow:ellipsis}
   .dlbtn:active{transform:scale(.97)}
-  .dlbtn.on{display:inline-flex;animation:dlGlow 2.6s ease-in-out infinite}
-  @keyframes dlGlow{0%,100%{box-shadow:0 4px 18px rgba(35,217,154,.45),inset 0 1px 0 rgba(255,255,255,.5)}50%{box-shadow:0 4px 28px rgba(35,217,154,1),inset 0 1px 0 rgba(255,255,255,.5)}}
-  .dlfab{position:absolute;right:14px;bottom:14px;z-index:6;display:none;align-items:center;gap:9px;padding:14px 18px;border-radius:18px;border:2px solid rgba(255,255,255,.45);background:linear-gradient(180deg,#ffd166,#f5a623);color:#241503;font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;white-space:nowrap;box-shadow:0 8px 26px rgba(0,0,0,.65);text-shadow:0 1px 2px rgba(255,255,255,.4)}
-  .dlfab svg{fill:#241503;flex:none}
-  .dlfab:active{transform:scale(.96)}
+  .dlbtn.on{display:inline-flex}
+  .dlfab{position:absolute;right:14px;bottom:14px;z-index:6;display:none;align-items:center;gap:8px;padding:10px 14px;border-radius:13px;border:1px solid rgba(255,255,255,.3);background:rgba(15,15,18,.8);color:#fff;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  .dlfab svg{fill:#fff;flex:none}
+  .dlfab:active{transform:scale(.97)}
   .dlfab.on{display:inline-flex}
-  .dlsheet .item{padding:14px 16px}
-  .dlsheet .item .nm b{font-size:15px}
-  .dlsheet .item .nm small{font-size:12px}
-  .dlsheet .item .tag{flex:none;font-size:11px;font-weight:800;padding:4px 10px;border-radius:9px;margin-right:-6px}
-  .dlsheet .item .tag.film{background:rgba(35,217,154,.16);color:#3ee9a8;border:1px solid rgba(62,233,168,.45)}
-  .dlsheet .item .tag.sub{background:rgba(96,165,250,.16);color:#8ab9ff;border:1px solid rgba(138,185,255,.45)}
-  .dlsheet .item a{padding:12px 22px;font-size:14px}
-  .dlsheet .all{padding:16px;font-size:16px;box-shadow:0 6px 20px rgba(233,180,76,.35)}
-  @media (max-width:400px){ .dlsheet .item{flex-wrap:wrap} .dlsheet .item a{width:100%;text-align:center} }
+  /* Responsive */
+  @media (max-width:480px){
+    .dlbtn{padding:6px 10px;font-size:12.5px}
+    .dlfab{padding:11px;border-radius:50%;width:46px;height:46px;justify-content:center}
+    .dlfab span{display:none}
+    .dlsheet{padding:8px}
+    .dlsheet .card{padding:16px 14px calc(16px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0}
+    .dlsheet .item{flex-wrap:wrap}
+    .dlsheet .item a{width:100%;text-align:center}
+  }
+  @media (min-width:640px){
+    .dlsheet{align-items:center}
+    .dlsheet .card{border-radius:18px;max-width:460px}
+  }
 </style>
 </head>
 <body>
