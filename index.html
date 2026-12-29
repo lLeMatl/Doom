@@ -183,6 +183,27 @@
   .preview-end .rowbtns a,.preview-end .rowbtns button{border-radius:999px;padding:11px 22px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;text-decoration:none}
   .preview-end .rowbtns a{background:#2f9d63;color:#241503;border:none}
   .preview-end .rowbtns button{background:transparent;color:#3cb179;border:1px solid #2f9d63}
+  /* ---- Download sheet (ticket holders) ---- */
+  .dlsheet{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.6);z-index:45;padding:12px}
+  .dlsheet.open{display:flex}
+  .dlsheet .card{background:linear-gradient(180deg,#211505,#1a1104);border:1px solid #4a3517;border-radius:20px 20px 0 0;max-width:520px;width:100%;padding:20px 18px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -16px 50px rgba(0,0,0,.7);direction:rtl;text-align:right;color:#e8e8e8;animation:menuIn .18s cubic-bezier(.2,.8,.3,1)}
+  .dlsheet .head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .dlsheet .head .t{flex:1;font-size:17px;font-weight:800;color:#fff}
+  .dlsheet .x{width:34px;height:34px;border-radius:10px;border:1px solid #4a3517;background:#2b1c07;color:#cbb27f;cursor:pointer;font-size:15px;flex:none;display:flex;align-items:center;justify-content:center}
+  .dlsheet .x:hover{background:#3a2609;color:#fff}
+  .dlsheet .note{font-size:12.5px;color:#9ca3af;margin:0 0 14px;line-height:1.8}
+  .dlsheet .items{display:grid;gap:10px}
+  .dlsheet .item{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.03);border:1px solid #4a3517;border-radius:14px;padding:12px 14px}
+  .dlsheet .item .ico{width:40px;height:40px;border-radius:11px;background:#2b1c07;border:1px solid #8a6420;display:flex;align-items:center;justify-content:center;flex:none}
+  .dlsheet .item .ico svg{width:22px;height:22px;fill:#3cb179}
+  .dlsheet .item .nm{flex:1;min-width:0}
+  .dlsheet .item .nm b{display:block;font-size:14px;color:#fff;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dlsheet .item .nm small{display:block;font-size:11.5px;color:#9ca3af;margin-top:2px;direction:ltr}
+  .dlsheet .item a{flex:none;background:#2f9d63;color:#241503;border:none;border-radius:12px;padding:10px 18px;font-size:13.5px;font-weight:800;cursor:pointer;text-decoration:none;font-family:inherit;white-space:nowrap}
+  .dlsheet .item a:active{transform:scale(.96)}
+  .dlsheet .all{margin-top:12px;width:100%;background:#e9b44c;color:#241503;border:none;border-radius:14px;padding:13px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit}
+  .dlsheet .all:active{transform:scale(.98)}
+  @media (max-width:400px){ .dlsheet .item{flex-wrap:wrap} .dlsheet .item a{width:100%;text-align:center} }
 </style>
 </head>
 <body>
@@ -195,6 +216,9 @@
     <div class="topbar">
       <button class="iconbtn" id="closeBtn" type="button" aria-label="بستن">✕</button>
       <div class="title" id="topTitle">تماشای رایگان</div>
+      <button class="iconbtn" id="dlBtn" type="button" aria-label="دانلود فیلم و زیرنویس" style="display:none">
+        <svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3v10.55l3.3-3.3 1.42 1.4L12 17.4l-4.72-4.75 1.42-1.4L12 13.55V3h-1zM5 19h14v2H5z" fill="#fff"/></svg>
+      </button>
       <div style="width:42px"></div>
     </div>
 
@@ -301,6 +325,39 @@
         </div>
       </div>
     </div>
+
+    <div class="dlsheet" id="dlSheet">
+      <div class="card">
+        <div class="head">
+          <span class="t">دانلود فیلم و زیرنویس</span>
+          <button type="button" class="x" id="dlClose" aria-label="بستن">✕</button>
+        </div>
+        <p class="note">برای دارندگان بلیت — فیلم به دو بخش و زیرنویس به دو فایل جداگانه دانلود می‌شود. روی هر آیتم بزنید تا دانلود شروع شود.</p>
+        <div class="items">
+          <div class="item">
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm2 4h12v10H6zm5 2v6l3-3z"/></svg></span>
+            <span class="nm"><b>فیلم — بخش ۱</b><small>MP4 • HEVC • 1080p</small></span>
+            <a id="dlP1" href="#" download="Avengers.Doomsday.2026.HEVC.part1.mp4">دانلود</a>
+          </div>
+          <div class="item">
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm2 4h12v10H6zm5 2v6l3-3z"/></svg></span>
+            <span class="nm"><b>فیلم — بخش ۲</b><small>MP4 • HEVC • 1080p</small></span>
+            <a id="dlP2" href="#" download="Avengers.Doomsday.2026.HEVC.part2.mp4">دانلود</a>
+          </div>
+          <div class="item">
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm2 4h12v10H6zm5 2v6l3-3z"/></svg></span>
+            <span class="nm"><b>زیرنویس — بخش ۱</b><small>VTT • فارسی</small></span>
+            <a id="dlS1" href="#" download="Avengers.Doomsday.2026.fa.hevc-part1.vtt">دانلود</a>
+          </div>
+          <div class="item">
+            <span class="ico"><svg viewBox="0 0 24 24"><path d="M4 5h16v2H4zm2 4h12v10H6zm5 2v6l3-3z"/></svg></span>
+            <span class="nm"><b>زیرنویس — بخش ۲</b><small>VTT • فارسی</small></span>
+            <a id="dlS2" href="#" download="Avengers.Doomsday.2026.fa.hevc-part2.vtt">دانلود</a>
+          </div>
+        </div>
+        <button type="button" class="all" id="dlAll">دانلود همه</button>
+      </div>
+    </div>
   </div>
 
   <div class="bottom">
@@ -402,10 +459,12 @@
   function effMax() { return previewMode ? PREVIEW_LIMIT : TOTAL; }
 
   var startAt = 0;
+  var dlMode = false;
   try {
     var q = new URLSearchParams(location.search);
     startAt = parseFloat(q.get('start') || '0') || 0;
     previewMode = (q.get('preview') === '1' || q.get('mode') === 'preview');
+    dlMode = (q.get('dl') === '1');
     if (!startAt) {
       var saved = parseFloat(localStorage.getItem('dp-hevc-pos') || '0');
       if (saved > 10 && saved < TOTAL - 30) startAt = saved;
@@ -592,6 +651,61 @@
     previewEnd.classList.remove('open');
     setPreviewMode(false);
     play();
+  });
+
+  /* ---------- Download (ticket holders only) ---------- */
+  var dlBtn = document.getElementById('dlBtn');
+  var dlSheet = document.getElementById('dlSheet');
+  if (dlMode) {
+    dlBtn.style.display = '';
+    topTitle.textContent = 'تماشای بلیت‌دار';
+  }
+  function setDlSheet(open) { dlSheet.classList.toggle('open', open); }
+  if (dlBtn) {
+    dlBtn.addEventListener('click', function (e) { e.stopPropagation(); setDlSheet(true); });
+  }
+  document.getElementById('dlClose').addEventListener('click', function () { setDlSheet(false); });
+  dlSheet.addEventListener('click', function (e) { if (e.target === dlSheet) setDlSheet(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && dlSheet.classList.contains('open')) setDlSheet(false);
+  });
+  function startDownload(url) {
+    // Same-origin files (subtitles on GitHub Pages) honor the download attribute.
+    // Cross-origin movie parts ignore it, but GitHub release assets reply with
+    // Content-Disposition: attachment, so navigating triggers a download and the
+    // browser keeps the player page open. This works on Android Chrome and iOS Safari.
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '';
+    a.target = '_blank';
+    a.rel = 'noopener';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { document.body.removeChild(a); }, 1000);
+  }
+  function wireDl(id, url) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.setAttribute('href', url);
+    el.addEventListener('click', function (e) {
+      if (dlMode) { e.preventDefault(); startDownload(url); }
+    });
+  }
+  wireDl('dlP1', P1);
+  wireDl('dlP2', P2);
+  wireDl('dlS1', U1);
+  wireDl('dlS2', U2);
+  document.getElementById('dlAll').addEventListener('click', function () {
+    if (!dlMode) return;
+    setDlSheet(false);
+    var urls = [P1, U1, P2, U2];
+    var i = 0;
+    function next() {
+      if (i >= urls.length) return;
+      startDownload(urls[i++]);
+      setTimeout(next, 1500);
+    }
+    next();
   });
 
   /* ---------- WebAudio EQ (only when release assets are CORS-readable) ---------- */
