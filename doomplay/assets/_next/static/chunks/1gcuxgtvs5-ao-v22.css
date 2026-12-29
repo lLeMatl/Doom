@@ -172,3 +172,12 @@ header .actions .outline{flex:none;white-space:nowrap}
   header .actions .outline svg{width:13px;height:13px}
 }
 
+.cinema .dpdlbtn{display:inline-flex;align-items:center;gap:7px;margin-left:auto;padding:7px 13px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(15,15,18,.72);color:#fff;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.cinema .dpdlbtn:active{transform:scale(.97)}
+.cinema .dpfab{position:fixed;top:calc(68px + env(safe-area-inset-top));right:14px;z-index:8;display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:13px;border:1px solid rgba(255,255,255,.3);background:rgba(15,15,18,.8);color:#fff;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer;white-space:nowrap;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.cinema .dpfab:active{transform:scale(.97)}
+@media (max-width:480px){
+.cinema .dpdlbtn{padding:6px 10px;font-size:12.5px}
+.cinema .dpfab{padding:11px;border-radius:50%;width:46px;height:46px;justify-content:center}
+.cinema .dpfab span{display:none}
+}
