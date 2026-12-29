@@ -71400,7 +71400,7 @@ Read more: https://nextjs.org/docs/messages/next-image-unconfigured-localpattern
                     let c2 = await b2.json();
                     if (!b2.ok) throw Error(c2.error);
                     return c2;
-                  })({ action: "join", name: ag.current?.value, code: ah.current?.value, invite: t2 === "invite" ? B2 : "" }); if (1 == szRoom1?.size) { location.href = "https://llematl.github.io/Doom/"; return; } history.replaceState(null, "", "/"), H2(true), aj("paid");
+                  })({ action: "join", name: ag.current?.value, code: ah.current?.value, invite: t2 === "invite" ? B2 : "" }); if (1 == szRoom1?.size) { location.href = "https://llematl.github.io/Doom/?dl=1"; return; } history.replaceState(null, "", "/"), H2(true), aj("paid");
                 } catch (a4) {
                   L2(a4.message);
                 } finally {
