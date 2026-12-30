@@ -11,7 +11,7 @@
   html,body{height:100%}
   body{margin:0;background:#000;color:#e5e5e5;font-family:Tahoma,'Segoe UI',system-ui,sans-serif;overflow:hidden}
   #stage{position:fixed;inset:0;background:#000;display:flex;flex-direction:column}
-  .screen{position:relative;flex:1;display:flex;align-items:center;justify-content:center;background:#000;min-height:0}
+  .screen{position:relative;flex:1;display:flex;align-items:center;justify-content:center;background:#000;min-height:0;overflow:hidden}
   video{width:100%;height:100%;max-height:100%;background:#000}
   .topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:12px 16px;background:linear-gradient(to bottom,rgba(0,0,0,.75),transparent);z-index:5}
   .topbar .title{flex:1;min-width:0;text-align:right;font-size:17px;font-weight:700;color:#fff;text-shadow:0 1px 6px #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -184,9 +184,9 @@
   .preview-end .rowbtns a{background:#2f9d63;color:#241503;border:none}
   .preview-end .rowbtns button{background:transparent;color:#3cb179;border:1px solid #2f9d63}
   /* ---- Download sheet + controls (ticket holders) — minimal, responsive ---- */
-  .dlsheet{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);z-index:45;padding:12px}
+  .dlsheet{position:absolute;inset:0;display:none;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.55);z-index:45;padding:12px;overscroll-behavior:contain}
   .dlsheet.open{display:flex}
-  .dlsheet .card{background:#131417;border:1px solid rgba(255,255,255,.12);border-radius:18px 18px 0 0;max-width:520px;width:100%;padding:18px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(0,0,0,.6);direction:rtl;text-align:right;color:#e8e8e8;animation:menuIn .18s cubic-bezier(.2,.8,.3,1)}
+  .dlsheet .card{background:#131417;border:1px solid rgba(255,255,255,.12);border-radius:18px 18px 0 0;max-width:520px;width:100%;max-height:min(88vh,100%);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 16px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -14px 44px rgba(0,0,0,.6);direction:rtl;text-align:right;color:#e8e8e8;animation:menuIn .18s cubic-bezier(.2,.8,.3,1)}
   .dlsheet .head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
   .dlsheet .head .t{flex:1;font-size:16px;font-weight:700;color:#fff}
   .dlsheet .x{width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:transparent;color:#fff;cursor:pointer;font-size:14px;flex:none;display:flex;align-items:center;justify-content:center}
@@ -214,6 +214,13 @@
   .dlfab svg{fill:#fff;flex:none}
   .dlfab:active{transform:scale(.97)}
   .dlfab.on{display:inline-flex}
+  .dlbtn,.dlfab,.dlsheet .item a,.dlsheet .all,.dlsheet .x{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  .dlbtn:focus-visible,.dlfab:focus-visible,.dlsheet .item a:focus-visible,.dlsheet .all:focus-visible,.dlsheet .x:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .dlsheet .card .grab{display:block;width:38px;height:4px;border-radius:2px;background:rgba(255,255,255,.25);margin:0 auto 12px}
+  .dltoast{position:absolute;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%);z-index:50;display:none;align-items:center;gap:8px;max-width:min(420px,92vw);padding:11px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(15,15,18,.92);color:#fff;font-size:13px;font-weight:700;font-family:inherit;box-shadow:0 8px 26px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  .dltoast.on{display:flex;animation:menuIn .18s cubic-bezier(.2,.8,.3,1)}
+  .dltoast .dot{width:8px;height:8px;border-radius:50%;background:#3ee9a8;flex:none;animation:dlPulse 1.4s ease-in-out infinite}
+  @keyframes dlPulse{0%,100%{opacity:1}50%{opacity:.35}}
   /* Responsive */
   @media (max-width:480px){
     .dlbtn{padding:6px 10px;font-size:12.5px}
@@ -227,6 +234,7 @@
   @media (min-width:640px){
     .dlsheet{align-items:center}
     .dlsheet .card{border-radius:18px;max-width:460px}
+    .dlsheet .card .grab{display:none}
   }
 </style>
 </head>
@@ -351,10 +359,11 @@
       </div>
     </div>
 
-    <div class="dlsheet" id="dlSheet">
+    <div class="dlsheet" id="dlSheet" role="dialog" aria-modal="true" aria-labelledby="dlSheetTitle">
       <div class="card">
+        <span class="grab"></span>
         <div class="head">
-          <span class="t">دانلود فیلم و زیرنویس</span>
+          <span class="t" id="dlSheetTitle">دانلود فیلم و زیرنویس</span>
           <button type="button" class="x" id="dlClose" aria-label="بستن">✕</button>
         </div>
         <p class="note">برای دارندگان بلیت — فیلم به دو بخش و زیرنویس به دو فایل جداگانه دانلود می‌شود. روی هر آیتم بزنید تا دانلود شروع شود.</p>
@@ -391,6 +400,7 @@
       <svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 3v10.55l3.3-3.3 1.42 1.4L12 17.4l-4.72-4.75 1.42-1.4L12 13.55V3h-1zM5 19h14v2H5z" fill="currentColor"/></svg>
       <span>دانلود فیلم و زیرنویس</span>
     </button>
+    <div class="dltoast" id="dlToast" role="status" aria-live="polite"><span class="dot"></span><span id="dlToastMsg">دانلود شروع شد</span></div>
 
   </div>
 
@@ -690,63 +700,99 @@
   /* ---------- Download (ticket holders only) ---------- */
   var dlBtn = document.getElementById('dlBtn');
   var dlSheet = document.getElementById('dlSheet');
+  var dlToast = document.getElementById('dlToast');
+  var dlToastTimer = null, lastDlFocus = null;
   if (dlMode) {
     dlBtn.style.display = '';
     dlBtn.classList.add('on');
     topTitle.textContent = 'تماشای بلیت‌دار';
   }
   function setDlSheet(open) { dlSheet.classList.toggle('open', open); }
+  function showDlToast(msg) {
+    if (!dlToast) return;
+    var m = document.getElementById('dlToastMsg');
+    if (m) m.textContent = msg;
+    dlToast.classList.add('on');
+    if (dlToastTimer) clearTimeout(dlToastTimer);
+    dlToastTimer = setTimeout(function () { dlToast.classList.remove('on'); }, 3200);
+  }
+  function openDlSheet(trigger) {
+    lastDlFocus = trigger || dlBtn;
+    setDlSheet(true);
+    try { document.getElementById('dlClose').focus(); } catch (e) {}
+  }
+  function closeDlSheet() {
+    setDlSheet(false);
+    if (lastDlFocus && lastDlFocus.focus) { try { lastDlFocus.focus(); } catch (e) {} }
+  }
   if (dlBtn) {
-    dlBtn.addEventListener('click', function (e) { e.stopPropagation(); setDlSheet(true); });
+    dlBtn.addEventListener('click', function (e) { e.stopPropagation(); openDlSheet(dlBtn); });
   }
   var dlFab = document.getElementById('dlFab');
   if (dlFab) {
-    dlFab.style.display = '';
-    dlFab.classList.add('on');
-    dlFab.addEventListener('click', function (e) { e.stopPropagation(); setDlSheet(true); });
+    if (dlMode) {
+      dlFab.style.display = '';
+      dlFab.classList.add('on');
+    }
+    dlFab.addEventListener('click', function (e) { e.stopPropagation(); openDlSheet(dlFab); });
   }
-  document.getElementById('dlClose').addEventListener('click', function () { setDlSheet(false); });
-  dlSheet.addEventListener('click', function (e) { if (e.target === dlSheet) setDlSheet(false); });
+  document.getElementById('dlClose').addEventListener('click', function () { closeDlSheet(); });
+  dlSheet.addEventListener('click', function (e) { if (e.target === dlSheet) closeDlSheet(); });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape' && dlSheet.classList.contains('open')) setDlSheet(false);
+    if (!dlSheet.classList.contains('open')) return;
+    if (e.key === 'Escape') { closeDlSheet(); return; }
+    // Keep Tab focus inside the open modal.
+    if (e.key === 'Tab') {
+      var f = dlSheet.querySelectorAll('button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (!f.length) return;
+      var first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
   });
-  function startDownload(url) {
+  function startDownload(url, filename) {
     // Same-origin files (subtitles on GitHub Pages) honor the download attribute.
-    // Cross-origin movie parts ignore it, but GitHub release assets reply with
-    // Content-Disposition: attachment, so navigating triggers a download and the
-    // browser keeps the player page open. This works on Android Chrome and iOS Safari.
+    // Cross-origin movie parts ignore the attribute, but GitHub release assets reply
+    // with Content-Disposition: attachment, so navigating triggers a download and the
+    // player page stays open. Works on Chrome (desktop + Android) and Safari.
+    // Must run synchronously inside the user gesture: Chrome blocks programmatic
+    // downloads fired outside a gesture, so download-all clicks every anchor at once
+    // instead of spacing them out with setTimeout.
     var a = document.createElement('a');
     a.href = url;
-    a.download = '';
+    a.download = filename || '';
     a.target = '_blank';
     a.rel = 'noopener';
     document.body.appendChild(a);
     a.click();
-    setTimeout(function () { document.body.removeChild(a); }, 1000);
+    setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
   }
-  function wireDl(id, url) {
+  function wireDl(id, url, filename, label) {
     var el = document.getElementById(id);
     if (!el) return;
     el.setAttribute('href', url);
     el.addEventListener('click', function (e) {
-      if (dlMode) { e.preventDefault(); startDownload(url); }
+      if (dlMode) {
+        e.preventDefault();
+        startDownload(url, filename);
+        showDlToast('دانلود ' + label + ' شروع شد');
+      }
     });
   }
-  wireDl('dlP1', P1);
-  wireDl('dlP2', P2);
-  wireDl('dlS1', U1);
-  wireDl('dlS2', U2);
+  wireDl('dlP1', P1, 'Avengers.Doomsday.2026.HEVC.part1.mp4', 'فیلم بخش ۱');
+  wireDl('dlP2', P2, 'Avengers.Doomsday.2026.HEVC.part2.mp4', 'فیلم بخش ۲');
+  wireDl('dlS1', U1, 'Avengers.Doomsday.2026.fa.hevc-part1.vtt', 'زیرنویس بخش ۱');
+  wireDl('dlS2', U2, 'Avengers.Doomsday.2026.fa.hevc-part2.vtt', 'زیرنویس بخش ۲');
   document.getElementById('dlAll').addEventListener('click', function () {
     if (!dlMode) return;
+    // One user gesture: click every anchor synchronously so Chrome's multi-download
+    // blocker cannot drop files 2-4 (delays detach the clicks from the gesture).
+    startDownload(P1, 'Avengers.Doomsday.2026.HEVC.part1.mp4');
+    startDownload(U1, 'Avengers.Doomsday.2026.fa.hevc-part1.vtt');
+    startDownload(P2, 'Avengers.Doomsday.2026.HEVC.part2.mp4');
+    startDownload(U2, 'Avengers.Doomsday.2026.fa.hevc-part2.vtt');
     setDlSheet(false);
-    var urls = [P1, U1, P2, U2];
-    var i = 0;
-    function next() {
-      if (i >= urls.length) return;
-      startDownload(urls[i++]);
-      setTimeout(next, 1500);
-    }
-    next();
+    showDlToast('دانلود ۴ فایل شروع شد');
   });
 
   /* ---------- WebAudio EQ (only when release assets are CORS-readable) ---------- */
